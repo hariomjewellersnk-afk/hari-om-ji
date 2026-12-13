@@ -129,13 +129,14 @@ background: rgba(26, 11, 5, 0.94);
 border-bottom: 1px solid rgba(245, 158, 11, 0.25);
 padding: 10px 16px;
 }
-.header-inner { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
-.brand-wrap { display: flex; align-items: center; gap: 10px; }
-.header-logo { width: 44px; height: 44px; object-fit: contain; }
-.header-title { font-size: 18px; font-weight: 800; }
+.header-inner { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.header-logo { width: 44px; height: 44px; object-fit: contain; flex-shrink: 0; }
+.header-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
 .sub-text { font-size: 11px; color: rgba(253, 230, 138, 0.78); }
-.header-actions { display: flex; gap: 6px; }
-.mini-btn { padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.mini-btn { padding: 7px 9px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+.lang-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(251, 191, 36, 0.45); color: #fef3c7; }
 .live-btn { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; }
 .admin-btn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.4); color: #fcd34d; }
 
@@ -181,15 +182,18 @@ border: 1px solid rgba(245, 158, 11, 0.2); margin-top: 8px;
 <div class="gold-card gate-box">
 <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Hari ॐ Jewellers" class="gate-logo" />
 <h1 class="gold-text" style="font-size: 24px; font-weight: 800;">Hari ॐ Jewellers</h1>
-<p class="sub-text" style="margin-bottom: 18px;">Vani Vihar, Adhoiwala, Dehradun</p>
-<p style="font-size: 13px; color: #fef3c7; margin-bottom: 14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए रजिस्टर करें</p>
+<p class="sub-text" style="margin-bottom: 14px;">Vani Vihar, Adhoiwala, Dehradun</p>
+<div style="margin-bottom: 14px;">
+<button type="button" id="gateLangBtn" class="mini-btn lang-btn" onclick="hariomToggleLanguage()">English / हिन्दी</button>
+</div>
+<p id="gateSubtitle" style="font-size: 13px; color: #fef3c7; margin-bottom: 14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए रजिस्टर करें</p>
 
 <div class="field-group">
-<label class="field-label" for="custName">आपका शुभ नाम (Full Name) *</label>
+<label id="lblCustName" class="field-label" for="custName">आपका शुभ नाम (Full Name) *</label>
 <input id="custName" type="text" placeholder="उदा. राहुल शर्मा" />
 </div>
 <div class="field-group">
-<label class="field-label" for="custPhone">मोबाइल नंबर (WhatsApp Number) *</label>
+<label id="lblCustPhone" class="field-label" for="custPhone">मोबाइल नंबर (WhatsApp Number) *</label>
 <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
 </div>
 
@@ -208,8 +212,8 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 <!-- PIN Modal -->
 <div id="pinModal" class="hidden">
 <div class="gold-card pin-box">
-<h2 style="font-size: 17px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">Owner Admin PIN</h2>
-<p style="font-size: 12px; color: rgba(254, 243, 199, 0.75); margin-bottom: 12px;">रेट बदलने और ग्राहक लिस्ट देखने के लिए PIN डालें</p>
+<h2 id="pinTitle" style="font-size: 17px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">Owner Admin PIN</h2>
+<p id="pinDesc" style="font-size: 12px; color: rgba(254, 243, 199, 0.75); margin-bottom: 12px;">रेट बदलने और ग्राहक लिस्ट देखने के लिए PIN डालें</p>
 <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="pin-input" />
 <div class="btn-row">
 <button type="button" id="cancelPinBtn" class="cancel-btn" onclick="hariomClosePin()">रद्द करें</button>
@@ -229,6 +233,7 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 </div>
 </div>
 <div class="header-actions">
+<button type="button" id="langBtn" class="mini-btn lang-btn" onclick="hariomToggleLanguage()">EN</button>
 <button type="button" id="liveBtn" class="mini-btn live-btn admin-only hidden" onclick="hariomRefreshRates()">📡 Live</button>
 <button type="button" id="lockBtn" class="mini-btn admin-btn" onclick="hariomOpenPin()">🔒 Admin</button>
 </div>
@@ -240,13 +245,13 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 <div class="gold-card banner-row">
 <div>
 <p style="font-size: 11px; color: rgba(252, 211, 77, 0.85);">
-आज की तारीख<span class="admin-only hidden"> • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></span>
+<span id="lblTodayDate">आज की तारीख</span><span class="admin-only hidden"> • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></span>
 </p>
 <p id="todayDate" style="font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px;"></p>
 </div>
 <label class="gst-box admin-only hidden">
 <input type="checkbox" id="gstToggle" checked onchange="hariomRefreshRates()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
-<span style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
+<span id="lblGstToggle" style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
 </label>
 </div>
 
@@ -271,12 +276,12 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 <!-- Owner Admin Panel -->
 <section id="adminPanel" class="hidden gold-card" style="border: 2px solid #fbbf24;">
 <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 12px;">
-<h2 style="font-size: 14px; font-weight: 700; color: #fcd34d;">⚙️ Owner Control Panel</h2>
+<h2 id="adminTitle" style="font-size: 14px; font-weight: 700; color: #fcd34d;">⚙️ Owner Control Panel</h2>
 <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
 </div>
 
 <div class="banner-row" style="background: rgba(0,0,0,0.35); padding: 10px; border-radius: 12px; margin-bottom: 12px;">
-<span style="font-size: 12px; color: #a7f3d0;">🔄 लाइव COMEX & USD/INR अपडेट करें</span>
+<span id="lblRefreshLive" style="font-size: 12px; color: #a7f3d0;">🔄 लाइव COMEX & USD/INR अपडेट करें</span>
 <button type="button" id="refreshAdminBtn" class="mini-btn" onclick="hariomRefreshRates()" style="background: #059669; color: #fff; border: none;">Refresh Live</button>
 </div>
 
@@ -294,23 +299,23 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 <input id="usdInr" type="number" step="0.01" value="92.95" oninput="hariomRefreshRates()" />
 </div>
 <div class="field-group">
-<label class="field-label">Gold Import Duty (%)</label>
+<label id="lblGoldDuty" class="field-label">Gold Import Duty (%)</label>
 <input id="goldDutyPct" type="number" step="0.01" value="15.55" oninput="hariomRefreshRates()" />
 </div>
 <div class="field-group">
-<label class="field-label">Silver Import Duty (%)</label>
+<label id="lblSilverDuty" class="field-label">Silver Import Duty (%)</label>
 <input id="silverDutyPct" type="number" step="0.01" value="20.04" oninput="hariomRefreshRates()" />
 </div>
 <div class="field-group">
-<label class="field-label">Extra Gold Prem (₹/10g)</label>
+<label id="lblGoldPrem" class="field-label">Extra Gold Prem (₹/10g)</label>
 <input id="goldPrem" type="number" value="0" oninput="hariomRefreshRates()" />
 </div>
 <div class="field-group">
-<label class="field-label">Extra Silver Prem (₹/Kg)</label>
+<label id="lblSilverPrem" class="field-label">Extra Silver Prem (₹/Kg)</label>
 <input id="silverPrem" type="number" value="0" oninput="hariomRefreshRates()" />
 </div>
 <div class="field-group">
-<label class="field-label">नया PIN बदलें</label>
+<label id="lblNewPin" class="field-label">नया PIN बदलें</label>
 <div class="btn-row">
 <input id="newPin" type="text" inputmode="numeric" maxlength="4" placeholder="4 अंक" />
 <button type="button" id="setPinBtn" class="gold-btn" onclick="hariomSetPin()" style="padding: 0 12px; border-radius: 10px;">Set</button>
@@ -320,14 +325,14 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 
 <div style="border-top: 1px solid rgba(245, 158, 11, 0.2); padding-top: 12px; margin-top: 6px;">
 <div class="banner-row" style="margin-bottom: 6px;">
-<h3 style="font-size: 12px; font-weight: 700; color: #fcd34d;">📋 रजिस्टर्ड ग्राहक (<span id="custCount">0</span>)</h3>
+<h3 style="font-size: 12px; font-weight: 700; color: #fcd34d;"><span id="lblCustHeading">📋 रजिस्टर्ड ग्राहक</span> (<span id="custCount">0</span>)</h3>
 <div class="header-actions">
 <button type="button" id="syncBtn" class="mini-btn" onclick="hariomSyncCustomers()" style="background: rgba(59,130,246,0.25); color: #bfdbfe; border: 1px solid rgba(96,165,250,0.35);">🔄 Sync</button>
 <button type="button" id="csvBtn" class="mini-btn" onclick="hariomExportCsv()" style="background: rgba(16,185,129,0.25); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35);">📥 CSV</button>
 </div>
 </div>
 <div id="customerList" style="max-height: 210px; overflow-y: auto; font-size: 12px;">
-<p style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">ग्राहकों की लिस्ट देखने के लिए Sync दबाएं</p>
+<p id="custPlaceholder" style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">ग्राहकों की लिस्ट देखने के लिए Sync दबाएं</p>
 </div>
 </div>
 </section>
@@ -335,453 +340,35 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 <!-- Gold Rates Display -->
 <section class="gold-card">
 <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px;">
-<h2 class="gold-text" style="font-size: 16px; font-weight: 700;">✨ Gold Bullion Rates (सोना)</h2>
-<span class="sub-text">प्रति 10 ग्राम / 1 ग्राम</span>
+<h2 id="goldSectionTitle" class="gold-text" style="font-size: 16px; font-weight: 700;">✨ Gold Bullion Rates (सोना)</h2>
+<span id="goldUnitSub" class="sub-text">प्रति 10 ग्राम / 1 ग्राम</span>
 </div>
 
 <div class="rate-row">
 <div>
-<p style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (999 शुद्ध)</p>
-<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">99.50 BIS: <span id="g995_10g_sub">₹0</span> • 1g: <span id="g24_1g">₹0</span></p>
+<p id="lbl24k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (999 शुद्ध)</p>
+<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">99.50 BIS: <span id="g995_10g_sub">₹0</span> • <span class="lbl-1g">1g</span>: <span id="g24_1g">₹0</span></p>
 </div>
 <p id="g24_10g" style="font-size: 20px; font-weight: 800; color: #fff;">₹0</p>
 </div>
 
 <div class="rate-row">
 <div>
-<p style="font-weight: 700; color: #fcd34d; font-size: 14px;">22K Gold (916 हॉलमार्क)</p>
-<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g22_1g">₹0</span></p>
+<p id="lbl22k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">22K Gold (916 हॉलमार्क)</p>
+<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;"><span class="lbl-1g-full">1 ग्राम</span>: <span id="g22_1g">₹0</span></p>
 </div>
 <p id="g22_10g" style="font-size: 20px; font-weight: 800; color: #fcd34d;">₹0</p>
 </div>
 
 <div class="rate-row">
 <div>
-<p style="font-weight: 700; color: #fcd34d; font-size: 14px;">18K Gold (750)</p>
-<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g18_1g">₹0</span></p>
+<p id="lbl18k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">18K Gold (750)</p>
+<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;"><span class="lbl-1g-full">1 ग्राम</span>: <span id="g18_1g">₹0</span></p>
 </div>
 <p id="g18_10g" style="font-size: 18px; font-weight: 700; color: #fff;">₹0</p>
 </div>
 
 <div class="rate-row">
 <div>
-<p style="font-weight: 700; color: #fcd34d; font-size: 14px;">14K Gold (585)</p>
-<p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g14_1g">₹0</span></p>
-</div>
-<p id="g14_10g" style="font-size: 18px; font-weight: 700; color: #fff;">₹0</p>
-</div>
-</section>
-
-<!-- Silver Rates Display -->
-<section class="gold-card">
-<div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 10px;">
-<h2 style="font-size: 16px; font-weight: 700; color: #e2e8f0;">⚪ Silver Rates (चांदी)</h2>
-<span class="sub-text">1 Kg / 10 Gram</span>
-</div>
-<div class="grid-2">
-<div class="rate-box">
-<p style="font-size: 12px; color: #cbd5e1;">Silver 999 (1 Kg)</p>
-<p id="s999_kg" style="font-size: 18px; font-weight: 800; color: #fff; margin-top: 4px;">₹0</p>
-</div>
-<div class="rate-box">
-<p style="font-size: 12px; color: #cbd5e1;">Silver 925 (10g)</p>
-<p id="s925_10g" style="font-size: 18px; font-weight: 800; color: #fff; margin-top: 4px;">₹0</p>
-</div>
-</div>
-</section>
-
-<!-- Action Buttons -->
-<div>
-<button type="button" id="storyBtn" class="gold-btn action-btn" onclick="hariomGenerateStory()">
-📸 Instagram / WhatsApp Story फोटो बनाएं
-</button>
-<button type="button" id="waShareBtn" class="action-btn wa-btn" onclick="hariomShareWhatsApp()">
-💬 WhatsApp पर रेट मैसेज भेजें
-</button>
-</div>
-
-<canvas id="storyCanvas" width="1080" height="1920" class="hidden"></canvas>
-</main>
-
-<script>
-const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
-const TROY_OZ = 31.1035;
-let customersData = [];
-let splashTimer = null;
-let isAdminUnlocked = false;
-
-function setStorage(key, val) {
-try { localStorage.setItem(key, val); } catch (e) {}
-}
-
-function getStorage(key) {
-try { return localStorage.getItem(key); } catch (e) { return null; }
-}
-
-function applyRoleVisibility() {
-const adminOnlyEls = document.querySelectorAll(".admin-only");
-adminOnlyEls.forEach(function (el) {
-el.classList.toggle("hidden", !isAdminUnlocked);
-});
-}
-
-function hideGate() {
-const gate = document.getElementById("regGate");
-if (gate) {
-gate.classList.add("hidden");
-gate.style.cssText = "display: none !important; visibility: hidden !important;";
-}
-}
-
-function showFloatingCreditFor1Sec() {
-const splash = document.getElementById("introSplash");
-const credit = splash ? splash.querySelector(".floating-credit") : null;
-if (!splash) return;
-
-if (splashTimer) {
-clearTimeout(splashTimer);
-splashTimer = null;
-}
-
-splash.classList.remove("hidden");
-splash.style.display = "flex";
-splash.style.opacity = "1";
-
-if (credit) {
-credit.style.animation = "none";
-void credit.offsetWidth;
-credit.style.animation = "floatBig1s 1s ease-in-out forwards";
-}
-
-splashTimer = setTimeout(function () {
-splash.classList.add("hidden");
-splash.style.display = "none";
-}, 1000);
-}
-
-function hariomOpenPin() {
-const modal = document.getElementById("pinModal");
-const input = document.getElementById("pinInput");
-if (modal) {
-modal.classList.remove("hidden");
-modal.style.display = "flex";
-}
-if (input) {
-input.value = "";
-input.focus();
-}
-}
-
-function hariomClosePin() {
-const modal = document.getElementById("pinModal");
-const input = document.getElementById("pinInput");
-if (modal) {
-modal.classList.add("hidden");
-modal.style.display = "none";
-}
-if (input) input.value = "";
-}
-
-function formatINR(num) {
-return "₹" + Math.round(num || 0).toLocaleString("en-IN");
-}
-
-function escapeHtml(value) {
-return String(value ?? "").replace(/[&<>"']/g, function (ch) {
-return {
-"&": "&amp;",
-"<": "&lt;",
-">": "&gt;",
-'"': "&quot;",
-"'": "&#39;"
-}[ch];
-});
-}
-
-function setTodayDate() {
-const el = document.getElementById("todayDate");
-if (!el) return;
-const now = new Date();
-el.textContent = now.toLocaleDateString("hi-IN", {
-day: "2-digit",
-month: "short",
-year: "numeric",
-weekday: "short"
-});
-}
-
-function hariomRefreshRates() {
-const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
-const silverOz = parseFloat(document.getElementById("comexSilver").value) || 0;
-const inr = parseFloat(document.getElementById("usdInr").value) || 0;
-const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
-const sDutyPct = parseFloat(document.getElementById("silverDutyPct").value) || 0;
-const gPrem = parseFloat(document.getElementById("goldPrem").value) || 0;
-const sPrem = parseFloat(document.getElementById("silverPrem").value) || 0;
-const gstMult = document.getElementById("gstToggle").checked ? 1.03 : 1;
-
-document.getElementById("tickerGold").textContent = "$" + goldOz.toFixed(2);
-document.getElementById("tickerSilver").textContent = "$" + silverOz.toFixed(2);
-document.getElementById("tickerInr").textContent = "₹" + inr.toFixed(2);
-
-const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
-const g24_10g = gBase10g * gstMult;
-const g995_10g = gBase10g * 0.995 * gstMult;
-const g22_10g = gBase10g * 0.916 * gstMult;
-const g18_10g = gBase10g * 0.75 * gstMult;
-const g14_10g = gBase10g * 0.585 * gstMult;
-
-document.getElementById("g24_10g").textContent = formatINR(g24_10g);
-document.getElementById("g24_1g").textContent = formatINR(g24_10g / 10);
-document.getElementById("g995_10g_sub").textContent = formatINR(g995_10g);
-document.getElementById("g22_10g").textContent = formatINR(g22_10g);
-document.getElementById("g22_1g").textContent = formatINR(g22_10g / 10);
-document.getElementById("g18_10g").textContent = formatINR(g18_10g);
-document.getElementById("g18_1g").textContent = formatINR(g18_10g / 10);
-document.getElementById("g14_10g").textContent = formatINR(g14_10g);
-document.getElementById("g14_1g").textContent = formatINR(g14_10g / 10);
-
-const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
-const s999_kg = sBaseKg * gstMult;
-const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
-
-document.getElementById("s999_kg").textContent = formatINR(s999_kg);
-document.getElementById("s925_10g").textContent = formatINR(s925_10g);
-}
-
-function saveCustomerToSheet(name, phone) {
-if (!GOOGLE_SCRIPT_URL) return;
-try {
-fetch(GOOGLE_SCRIPT_URL, {
-method: "POST",
-mode: "no-cors",
-headers: { "Content-Type": "text/plain;charset=utf-8" },
-body: JSON.stringify({ name: name, phone: phone })
-}).catch(function () {});
-} catch (err) {}
-}
-
-function hariomRegister() {
-const nameInput = document.getElementById("custName");
-const phoneInput = document.getElementById("custPhone");
-const name = (nameInput ? nameInput.value : "").trim();
-const phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
-
-if (!name) {
-alert("कृपया अपना शुभ नाम लिखें");
-if (nameInput) nameInput.focus();
-return;
-}
-if (phone.length !== 10) {
-alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें");
-if (phoneInput) phoneInput.focus();
-return;
-}
-
-isAdminUnlocked = false;
-setStorage("hariom_cust_name", name);
-setStorage("hariom_cust_phone", phone);
-applyRoleVisibility();
-toggleAdminPanel(false);
-hariomRefreshRates();
-hideGate();
-showFloatingCreditFor1Sec();
-saveCustomerToSheet(name, phone);
-}
-
-function toggleAdminPanel(show) {
-const panel = document.getElementById("adminPanel");
-if (!panel) return;
-panel.classList.toggle("hidden", !show);
-}
-
-function hariomLockAdmin() {
-isAdminUnlocked = false;
-applyRoleVisibility();
-toggleAdminPanel(false);
-}
-
-function hariomSetPin() {
-const np = (document.getElementById("newPin").value || "").trim();
-if (np.length !== 4) {
-alert("कृपया 4 अंकों का नया PIN डालें");
-return;
-}
-setStorage("hariom_local_pin", np);
-document.getElementById("newPin").value = "";
-alert("नया PIN save हो गया");
-}
-
-function grantAdminAccess() {
-isAdminUnlocked = true;
-applyRoleVisibility();
-hariomClosePin();
-hideGate();
-toggleAdminPanel(true);
-hariomSyncCustomers();
-}
-
-async function hariomUnlockPin() {
-const pin = (document.getElementById("pinInput").value || "").trim();
-const savedLocalPin = getStorage("hariom_local_pin") || "9927";
-if (!pin) {
-alert("कृपया PIN डालें");
-return;
-}
-
-if (pin === savedLocalPin) {
-grantAdminAccess();
-return;
-}
-
-try {
-const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
-const res = await fetch(url);
-const data = await res.json();
-if (data && data.status === "success" && data.valid) {
-grantAdminAccess();
-return;
-}
-} catch (err) {}
-
-alert("गलत PIN!");
-}
-
-function renderCustomers(list) {
-const container = document.getElementById("customerList");
-const countEl = document.getElementById("custCount");
-customersData = Array.isArray(list) ? list : [];
-if (countEl) countEl.textContent = String(customersData.length);
-
-if (!container) return;
-if (!customersData.length) {
-container.innerHTML = '<p style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">कोई ग्राहक नहीं मिला</p>';
-return;
-}
-
-container.innerHTML = customersData.map(function (c) {
-const safeName = escapeHtml(c.name || "");
-const safePhone = escapeHtml(c.phone || "");
-const safeDate = escapeHtml(c.date || "");
-const waPhone = (c.phone || "").length === 10 ? "91" + c.phone : c.phone;
-const msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ जी");
-return (
-'<div class="cust-item">' +
-'<div>' +
-'<div style="font-weight:700;color:#fde68a;">' + safeName + '</div>' +
-'<div style="color:#cbd5e1;">' + safePhone + (safeDate ? ' • ' + safeDate : '') + '</div>' +
-'</div>' +
-'<a href="https://wa.me/' + waPhone + '?text=' + msg + '" target="_blank" rel="noopener" ' +
-'style="background:#059669;color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp</a>' +
-'</div>'
-);
-}).join("");
-}
-
-async function hariomSyncCustomers() {
-const container = document.getElementById("customerList");
-if (container) {
-container.innerHTML = '<p style="color:#fde68a;text-align:center;padding:12px;">Sync हो रहा है...</p>';
-}
-try {
-const res = await fetch(GOOGLE_SCRIPT_URL);
-const data = await res.json();
-if (data && data.status === "success") {
-renderCustomers(data.customers || []);
-} else {
-renderCustomers([]);
-}
-} catch (err) {
-if (container) {
-container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
-}
-}
-}
-
-function hariomExportCsv() {
-if (!customersData.length) {
-alert("पहले Sync दबाएं");
-return;
-}
-const rows = [["Date", "Name", "Phone"]].concat(
-customersData.map(function (c) {
-return [c.date || "", c.name || "", c.phone || ""];
-})
-);
-const csv = rows.map(function (r) {
-return r.map(function (v) {
-return '"' + String(v).replace(/"/g, '""') + '"';
-}).join(",");
-}).join("\n");
-
-const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-const url = URL.createObjectURL(blob);
-const a = document.createElement("a");
-a.href = url;
-a.download = "hari-om-customers.csv";
-a.click();
-URL.revokeObjectURL(url);
-}
-
-function hariomShareWhatsApp() {
-const g24 = document.getElementById("g24_10g").textContent;
-const g22 = document.getElementById("g22_10g").textContent;
-const s999 = document.getElementById("s999_kg").textContent;
-const gstLabel = document.getElementById("gstToggle").checked ? "(3% GST सहित)" : "(बिना GST)";
-const text =
-"*Hari ॐ Jewellers* - आज के सराफा भाव " + gstLabel + "\n" +
-"24K Gold (10g): *" + g24 + "*\n" +
-"22K Gold (10g): *" + g22 + "*\n" +
-"Silver 999 (1Kg): *" + s999 + "*\n" +
-"Vani Vihar, Adhoiwala, Dehradun — Hari ॐ जी";
-window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-}
-
-function hariomGenerateStory() {
-const canvas = document.getElementById("storyCanvas");
-const ctx = canvas.getContext("2d");
-ctx.fillStyle = "#1a0b05";
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-ctx.strokeStyle = "#d4af37";
-ctx.lineWidth = 8;
-ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
-
-ctx.fillStyle = "#f9e29c";
-ctx.font = "bold 64px sans-serif";
-ctx.textAlign = "center";
-ctx.fillText("Hari ॐ Jewellers", 540, 220);
-
-ctx.fillStyle = "#fde68a";
-ctx.font = "34px sans-serif";
-ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
-
-ctx.fillStyle = "#ffffff";
-ctx.font = "bold 46px sans-serif";
-ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
-ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
-ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
-
-const link = document.createElement("a");
-link.download = "hari-om-rates-story.png";
-link.href = canvas.toDataURL("image/png");
-link.click();
-}
-
-document.getElementById("custPhone").addEventListener("keydown", function (e) {
-if (e.key === "Enter") hariomRegister();
-});
-document.getElementById("pinInput").addEventListener("keydown", function (e) {
-if (e.key === "Enter") hariomUnlockPin();
-});
-
-setTodayDate();
-applyRoleVisibility();
-hariomRefreshRates();
-if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
-hideGate();
-showFloatingCreditFor1Sec();
-}
-</script>
-</body>
-</html>
+<p id="lbl14k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">14K Gold (585)</p>
+<p style="font-size: 11px; color: rgba(254,243,199
