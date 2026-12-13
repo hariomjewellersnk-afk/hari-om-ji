@@ -1,4 +1,4 @@
-const CACHE_NAME = "hoj-bullion-v5";
+const CACHE_NAME = "hoj-bullion-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
