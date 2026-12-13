@@ -1,4 +1,4 @@
-<!-- deploy v6 -->
+<!-- deploy v7 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -56,7 +56,6 @@
     }
     input:focus { outline: none; border-color: #f9e29c; }
 
-    /* 1-Second Floating Splash Screen */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -93,7 +92,6 @@
       100% { transform: translateY(-4px) scale(1); opacity: 1; }
     }
 
-    /* Admin-Only Elements */
     #lockBtn,
     #tickerBar,
     #dateBanner .gst-box {
@@ -113,7 +111,6 @@
       display: none !important;
     }
 
-    /* Registration Gate */
     #regGate {
       position: fixed;
       inset: 0;
@@ -132,7 +129,6 @@
     .owner-link-wrap { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(245, 158, 11, 0.2); }
     .owner-link-btn { background: none; border: none; color: #fbbf24; font-size: 12px; text-decoration: underline; cursor: pointer; }
 
-    /* PIN Modal */
     #pinModal {
       position: fixed; inset: 0; z-index: 1000;
       display: flex; align-items: center; justify-content: center;
@@ -144,7 +140,6 @@
     .cancel-btn { width: 50%; padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; border: none; font-size: 13px; cursor: pointer; }
     .unlock-btn { width: 50%; padding: 10px; border-radius: 12px; font-size: 13px; }
 
-    /* Header & Layout */
     header {
       position: sticky; top: 0; z-index: 30;
       background: rgba(26, 11, 5, 0.94);
@@ -189,7 +184,6 @@
       border: 1px solid rgba(245, 158, 11, 0.2); margin-top: 8px;
     }
 
-    /* WhatsApp schedule controls */
     input[type="date"], input[type="time"], select, textarea {
       width: 100%;
       background: rgba(0, 0, 0, 0.45);
@@ -227,7 +221,6 @@
   </style>
 </head>
 <body>
-  <!-- 1-Second Floating Splash Overlay -->
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-floating-text">By NEELKAMAL UNIYAL</div>
   </div>
@@ -251,7 +244,6 @@
     })();
   </script>
 
-  <!-- Mandatory Customer Registration Gate -->
   <div id="regGate">
     <div class="gold-card gate-box">
       <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Hari ॐ Jewellers" class="gate-logo" />
@@ -277,7 +269,6 @@
     </div>
   </div>
 
-  <!-- PIN Modal -->
   <div id="pinModal" class="hidden">
     <form class="gold-card pin-box" onsubmit="event.preventDefault(); hariomUnlockPin();">
       <h2 style="font-size: 17px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">Owner Admin PIN</h2>
@@ -290,7 +281,6 @@
     </form>
   </div>
 
-  <!-- Main Header -->
   <header>
     <div class="header-inner">
       <div class="brand-wrap">
@@ -308,7 +298,6 @@
   </header>
 
   <main>
-    <!-- Date & GST Toggle Banner -->
     <div id="dateBanner" class="gold-card banner-row">
       <div>
         <p style="font-size: 11px; color: rgba(252, 211, 77, 0.85);">आज की तारीख • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></p>
@@ -320,7 +309,6 @@
       </label>
     </div>
 
-    <!-- Live Market Ticker Bar -->
     <div id="tickerBar" class="gold-card ticker-row">
       <div class="ticker-col">
         <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">GOLD COMEX</p>
@@ -338,7 +326,6 @@
       </div>
     </div>
 
-    <!-- Owner Admin Panel -->
     <section id="adminPanel" class="hidden gold-card" style="border: 2px solid #fbbf24;">
       <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 12px;">
         <h2 style="font-size: 14px; font-weight: 700; color: #fcd34d;">⚙️ Owner Control Panel</h2>
@@ -437,7 +424,6 @@
       </div>
     </section>
 
-    <!-- Gold Rates Display -->
     <section id="goldRatesSection" class="gold-card">
       <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px;">
         <h2 class="gold-text" style="font-size: 16px; font-weight: 700;">✨ Gold Bullion Rates (सोना)</h2>
@@ -473,7 +459,6 @@
       </div>
     </section>
 
-    <!-- Silver Rates Display -->
     <section id="silverRatesSection" class="gold-card">
       <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 10px;">
         <h2 style="font-size: 16px; font-weight: 700; color: #e2e8f0;">⚪ Silver Rates (चांदी)</h2>
@@ -491,7 +476,6 @@
       </div>
     </section>
 
-    <!-- Action Buttons -->
     <div id="actionButtons">
       <button type="button" id="storyBtn" class="gold-btn action-btn" onclick="hariomGenerateStory()">
         📸 Instagram / WhatsApp Story फोटो बनाएं
@@ -744,6 +728,10 @@
       hariomRefreshRates();
       saveCustomerToSheet(name, phone);
     }
+
+    window.hariomRegister = hariomRegister;
+    window.hariomOpenPin = hariomOpenPin;
+    window.hariomClosePin = hariomClosePin;
 
     function toggleAdminPanel(show) {
       const panel = document.getElementById("adminPanel");
@@ -1147,6 +1135,7 @@
       });
     }
 
+    document.getElementById("regBtn").addEventListener("click", hariomRegister);
     document.getElementById("custPhone").addEventListener("keydown", function (e) {
       if (e.key === "Enter") hariomRegister();
     });
