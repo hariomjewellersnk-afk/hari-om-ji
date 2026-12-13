@@ -2,294 +2,26 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hari ॐ Jewellers - Live Bullion</title>
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Hari ॐ Bullion" />
-  <link rel="apple-touch-icon" href="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" />
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      min-height: 100%;
-      overflow-x: hidden;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: linear-gradient(145deg, #1a0b05 0%, #2d1408 50%, #140803 100%);
+      background: #1a0b05;
       color: #fdf6e7;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-text-size-adjust: 100%;
       min-height: 100vh;
-      padding-bottom: 52px;
+      padding-bottom: 40px;
     }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .gold-card {
-      background: rgba(255, 248, 231, 0.06);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-      border-radius: 18px;
-      padding: 16px;
-    }
-
-    .gold-text {
-      background: linear-gradient(to right, #f9e29c, #d4af37, #f3d06b);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: #f9e29c;
-    }
-
-    .gold-btn {
-      background: linear-gradient(135deg, #d4af37 0%, #aa8018 100%);
-      color: #1a0b05;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      touch-action: manipulation;
-    }
-
-    .gold-btn:active {
-      transform: scale(0.98);
-    }
-
-    input[type="text"],
-    input[type="tel"],
-    input[type="number"],
-    input[type="password"] {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.48);
-      border: 1px solid rgba(212, 175, 55, 0.42);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 16px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: #f9e29c;
-    }
-
-    /* 1-Second Floating Intro Overlay */
-    #introSplash {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 1200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: radial-gradient(circle at center, rgba(58, 26, 10, 0.96) 0%, rgba(16, 7, 3, 0.98) 100%);
-      pointer-events: none;
-    }
-
-    .floating-credit {
-      text-align: center;
-      font-size: clamp(28px, 7.5vw, 52px);
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      line-height: 1.2;
-      background: linear-gradient(to right, #fff1b8, #f5c84c, #d4af37, #fff1b8);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      color: #f5c84c;
-      will-change: transform, opacity;
-      -webkit-animation: floatBig1s 1s ease-in-out forwards;
-      animation: floatBig1s 1s ease-in-out forwards;
-    }
-
-    @-webkit-keyframes floatBig1s {
-      0% {
-        opacity: 0;
-        -webkit-transform: translate3d(0, 22px, 0) scale(0.85);
-      }
-      22% {
-        opacity: 1;
-        -webkit-transform: translate3d(0, -6px, 0) scale(1.04);
-      }
-      55% {
-        opacity: 1;
-        -webkit-transform: translate3d(0, 5px, 0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        -webkit-transform: translate3d(0, -16px, 0) scale(1.06);
-      }
-    }
-
-    @keyframes floatBig1s {
-      0% {
-        opacity: 0;
-        transform: translate3d(0, 22px, 0) scale(0.85);
-      }
-      22% {
-        opacity: 1;
-        transform: translate3d(0, -6px, 0) scale(1.04);
-      }
-      55% {
-        opacity: 1;
-        transform: translate3d(0, 5px, 0) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate3d(0, -16px, 0) scale(1.06);
-      }
-    }
-
-    /* Registration Gate */
-    #regGate {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.92);
-      overflow-y: auto;
-    }
-
-    .gate-box {
-      width: 100%;
-      max-width: 420px;
-      padding: 24px;
-      border-radius: 24px;
-      text-align: center;
-    }
-
-    .gate-logo {
-      width: 105px;
-      height: 105px;
-      object-fit: contain;
-      margin: 0 auto 10px;
-      display: block;
-    }
-
-    .field-group {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 12px;
-      color: #fcd34d;
-      margin-bottom: 5px;
-    }
-
-    .submit-btn {
-      width: 100%;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 15px;
-      margin-top: 6px;
-    }
-
-    .owner-link-wrap {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(245, 158, 11, 0.2);
-    }
-
-    .owner-link-btn {
-      background: none;
-      border: none;
-      color: #fbbf24;
-      font-size: 12px;
-      text-decoration: underline;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    /* PIN Modal */
-    #pinModal {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(0, 0, 0, 0.88);
-    }
-
-    .pin-box {
-      width: 100%;
-      max-width: 320px;
-      padding: 22px;
-      border-radius: 18px;
-      text-align: center;
-    }
-
-    .pin-input {
-      text-align: center !important;
-      font-size: 24px !important;
-      letter-spacing: 8px;
-      margin-bottom: 14px;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 8px;
-    }
-
-    .cancel-btn {
-      width: 50%;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border: none;
-      font-size: 13px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .unlock-btn {
-      width: 50%;
-      padding: 10px;
-      border-radius: 12px;
-      font-size: 13px;
-    }
-
-    /* Header & Layout */
+    .hidden { display: none !important; }
     header {
-      position: -webkit-sticky;
+      background: #2b1308;
+      border-bottom: 1px solid #d4af37;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(26, 11, 5, 0.94);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
-      padding: 10px 16px;
+      z-index: 20;
     }
-
     .header-inner {
       max-width: 520px;
       margin: 0 auto;
@@ -298,573 +30,401 @@
       justify-content: space-between;
       gap: 8px;
     }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .header-logo {
-      width: 44px;
-      height: 44px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-
-    .header-title {
-      font-size: 17px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .sub-text {
-      font-size: 11px;
-      color: rgba(253, 230, 138, 0.78);
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      padding: 7px 9px;
+    .brand-title { font-size: 18px; font-weight: 800; color: #f9e29c; }
+    .brand-sub { font-size: 11px; color: #fcd34d; }
+    .btn {
+      border: none;
       border-radius: 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .lang-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.45);
-      color: #fef3c7;
-    }
-
-    .live-btn {
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: #6ee7b7;
-    }
-
-    .admin-btn {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fcd34d;
-    }
-
-    main {
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 14px 16px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .banner-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .gst-box {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(0, 0, 0, 0.4);
       padding: 8px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-weight: 700;
       font-size: 12px;
       cursor: pointer;
     }
-
-    .ticker-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
+    .btn-gold { background: #d4af37; color: #1a0b05; }
+    .btn-dark { background: #3f1d0d; color: #fde68a; border: 1px solid #d4af37; }
+    .btn-green { background: #059669; color: #ffffff; }
+    .wrap { max-width: 520px; margin: 16px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: #261108;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 16px;
     }
-
-    .ticker-col {
-      flex: 1;
-    }
-
-    .divider-v {
-      width: 1px;
-      height: 24px;
-      background: rgba(245, 158, 11, 0.25);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .rate-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.35);
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.2);
-      margin-top: 8px;
-    }
-
-    .rate-box {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
-    }
-
-    .action-btn {
+    .gate-box { max-width: 420px; margin: 24px auto; text-align: center; }
+    .logo-img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; display: block; background: #fff; border-radius: 14px; padding: 4px; }
+    .field { text-align: left; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: #fcd34d; margin-bottom: 5px; }
+    input {
       width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      border: none;
-      touch-action: manipulation;
-    }
-
-    .wa-btn {
-      background: #059669;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #d4af37;
+      background: #120703;
       color: #ffffff;
-      margin-top: 8px;
+      font-size: 16px;
     }
-
-    .cust-item {
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(212, 175, 55, 0.2); }
+    .row:last-child { border-bottom: none; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.4);
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.2);
-      margin-top: 8px;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
+    .modal-card { width: 100%; max-width: 320px; text-align: center; }
   </style>
 </head>
 <body>
 
-  <!-- 1-Second Floating Intro Overlay -->
-  <div id="introSplash" class="hidden" aria-hidden="true">
-    <div class="floating-credit">By NEELKAMAL UNIYAL</div>
-  </div>
-
-  <!-- Mandatory Customer Registration Gate -->
-  <div id="regGate">
-    <div class="gold-card gate-box">
-      <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Hari ॐ Jewellers" class="gate-logo" />
-      <h1 class="gold-text" style="font-size: 24px; font-weight: 800;">Hari ॐ Jewellers</h1>
-      <p class="sub-text" style="margin-bottom: 14px;">Vani Vihar, Adhoiwala, Dehradun</p>
-      <div style="margin-bottom: 14px;">
-        <button type="button" id="gateLangBtn" class="mini-btn lang-btn" onclick="hariomToggleLanguage()">English / हिन्दी</button>
-      </div>
-      <p id="gateSubtitle" style="font-size: 13px; color: #fef3c7; margin-bottom: 14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए रजिस्टर करें</p>
-
-      <div class="field-group">
-        <label id="lblCustName" class="field-label" for="custName">आपका शुभ नाम (Full Name) *</label>
-        <input id="custName" type="text" autocomplete="name" placeholder="उदा. राहुल शर्मा" />
-      </div>
-      <div class="field-group">
-        <label id="lblCustPhone" class="field-label" for="custPhone">मोबाइल नंबर (WhatsApp Number) *</label>
-        <input id="custPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
-      </div>
-
-      <button type="button" id="regBtn" class="gold-btn submit-btn" onclick="hariomRegister()">लाइव रेट देखें (View Live Rates)</button>
-
-      <div class="owner-link-wrap">
-        <button type="button" id="ownerGateBtn" class="owner-link-btn" onclick="hariomOpenPin()">Owner Login (सिर्फ दुकान मालिक के लिए)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- PIN Modal -->
-  <div id="pinModal" class="hidden">
-    <div class="gold-card pin-box">
-      <h2 style="font-size: 17px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">Owner Admin PIN</h2>
-      <p id="pinDesc" style="font-size: 12px; color: rgba(254, 243, 199, 0.75); margin-bottom: 12px;">रेट बदलने और ग्राहक लिस्ट देखने के लिए PIN डालें</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="****" class="pin-input" />
-      <div class="btn-row">
-        <button type="button" id="cancelPinBtn" class="cancel-btn" onclick="hariomClosePin()">रद्द करें</button>
-        <button type="button" id="unlockPinBtn" class="gold-btn unlock-btn" onclick="hariomUnlockPin()">Unlock</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Header -->
   <header>
     <div class="header-inner">
-      <div class="brand-wrap">
-        <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Logo" class="header-logo" />
-        <div>
-          <h1 class="gold-text header-title">Hari ॐ Jewellers</h1>
-          <p class="sub-text">Vani Vihar, Adhoiwala, Dehradun</p>
-        </div>
+      <div>
+        <div class="brand-title">Hari ॐ Jewellers</div>
+        <div class="brand-sub">Vani Vihar, Adhoiwala, Dehradun</div>
       </div>
-      <div class="header-actions">
-        <button type="button" id="langBtn" class="mini-btn lang-btn" onclick="hariomToggleLanguage()">EN</button>
-        <button type="button" id="liveBtn" class="mini-btn live-btn admin-only hidden" onclick="hariomRefreshRates()">Live</button>
-        <button type="button" id="lockBtn" class="mini-btn admin-btn" onclick="hariomOpenPin()">Admin</button>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="langBtn" class="btn btn-dark" onclick="toggleLang()">EN</button>
+        <button type="button" class="btn btn-gold" onclick="openPin()">Admin</button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- Date Banner (Customer sees Date only; Admin sees extra status + GST toggle) -->
-    <div class="gold-card banner-row">
+  <!-- Registration Screen -->
+  <div id="gateScreen" class="wrap">
+    <div class="card gate-box">
+      <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Logo" class="logo-img" />
+      <h1 class="brand-title" style="font-size:22px; margin-bottom:4px;">Hari ॐ Jewellers</h1>
+      <p id="gateSub" style="font-size:13px; color:#fde68a; margin-bottom:14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए नाम और नंबर डालें</p>
+
+      <div class="field">
+        <label id="lblName" for="custName">आपका शुभ नाम *</label>
+        <input id="custName" type="text" placeholder="उदा. राहुल शर्मा" />
+      </div>
+
+      <div class="field">
+        <label id="lblPhone" for="custPhone">मोबाइल नंबर (10 अंक) *</label>
+        <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX" />
+      </div>
+
+      <button type="button" id="viewRatesBtn" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;" onclick="enterRates()">
+        लाइव रेट देखें
+      </button>
+
+      <div style="margin-top:14px;">
+        <button type="button" id="ownerLoginLink" class="btn btn-dark" style="width:100%;" onclick="openPin()">
+          Owner Login (PIN)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rates Screen -->
+  <div id="ratesScreen" class="wrap hidden">
+    <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
       <div>
-        <p style="font-size: 11px; color: rgba(252, 211, 77, 0.85);">
-          <span id="lblTodayDate">आज की तारीख</span><span class="admin-only hidden"> • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></span>
-        </p>
-        <p id="todayDate" style="font-size: 14px; font-weight: 700; color: #ffffff; margin-top: 2px;"></p>
+        <div id="lblDateTitle" style="font-size:11px; color:#fcd34d;">आज की तारीख</div>
+        <div id="dateText" style="font-size:14px; font-weight:700;"></div>
       </div>
-      <label class="gst-box admin-only hidden">
-        <input type="checkbox" id="gstToggle" checked onchange="hariomRefreshRates()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
-        <span id="lblGstToggle" style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
-      </label>
+      <button type="button" id="backRegBtn" class="btn btn-dark" onclick="backToReg()">Change User</button>
     </div>
 
-    <!-- Live Market Ticker Bar (Admin Only) -->
-    <div id="marketTicker" class="gold-card ticker-row admin-only hidden">
-      <div class="ticker-col">
-        <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">GOLD COMEX</p>
-        <p id="tickerGold" style="font-size: 13px; font-weight: 800; color: #ffffff; margin-top: 2px;">$3655.05</p>
+    <!-- Admin Controls (Only visible after PIN unlock) -->
+    <div id="adminBox" class="card hidden" style="border-color:#fbbf24;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong style="color:#fcd34d; font-size:14px;">Owner Rate Settings</strong>
+        <button type="button" class="btn btn-dark" onclick="lockAdmin()">Lock</button>
       </div>
-      <div class="divider-v"></div>
-      <div class="ticker-col">
-        <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">SILVER COMEX</p>
-        <p id="tickerSilver" style="font-size: 13px; font-weight: 800; color: #ffffff; margin-top: 2px;">$43.36</p>
+
+      <div class="grid2">
+        <div class="field">
+          <label>COMEX Gold ($/oz)</label>
+          <input id="gOz" type="number" step="0.01" value="3655.05" oninput="calcRates()" />
+        </div>
+        <div class="field">
+          <label>COMEX Silver ($/oz)</label>
+          <input id="sOz" type="number" step="0.01" value="43.36" oninput="calcRates()" />
+        </div>
+        <div class="field">
+          <label>USD / INR (₹)</label>
+          <input id="inrRate" type="number" step="0.01" value="92.95" oninput="calcRates()" />
+        </div>
+        <div class="field">
+          <label>Gold Duty (%)</label>
+          <input id="gDuty" type="number" step="0.01" value="15.55" oninput="calcRates()" />
+        </div>
+        <div class="field">
+          <label>Silver Duty (%)</label>
+          <input id="sDuty" type="number" step="0.01" value="20.04" oninput="calcRates()" />
+        </div>
+        <div class="field">
+          <label>3% GST</label>
+          <input id="includeGst" type="checkbox" checked onchange="calcRates()" style="width:20px; height:20px;" />
+        </div>
       </div>
-      <div class="divider-v"></div>
-      <div class="ticker-col">
-        <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">USD / INR</p>
-        <p id="tickerInr" style="font-size: 13px; font-weight: 800; color: #6ee7b7; margin-top: 2px;">₹92.95</p>
+
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button type="button" class="btn btn-green" onclick="loadCustomers()">Sync Customers</button>
+        <span id="custTotalText" style="align-self:center; font-size:12px; color:#fde68a;">Customers: 0</span>
+      </div>
+      <div id="custListBox" style="margin-top:8px; max-height:160px; overflow-y:auto; font-size:12px;"></div>
+    </div>
+
+    <!-- Gold Card -->
+    <div class="card">
+      <div id="goldHeading" style="font-size:16px; font-weight:800; color:#f9e29c; margin-bottom:6px;">Gold Rates (प्रति 10 ग्राम)</div>
+      <div class="row">
+        <div>
+          <div style="font-weight:700; color:#fcd34d;">24K (999)</div>
+          <div style="font-size:11px; color:#e5e7eb;">1g: <span id="g24_1g">₹0</span></div>
+        </div>
+        <div id="g24_10g" style="font-size:18px; font-weight:800;">₹0</div>
+      </div>
+      <div class="row">
+        <div>
+          <div style="font-weight:700; color:#fcd34d;">22K (916)</div>
+          <div style="font-size:11px; color:#e5e7eb;">1g: <span id="g22_1g">₹0</span></div>
+        </div>
+        <div id="g22_10g" style="font-size:18px; font-weight:800; color:#fcd34d;">₹0</div>
+      </div>
+      <div class="row">
+        <div>
+          <div style="font-weight:700; color:#fcd34d;">18K (750)</div>
+          <div style="font-size:11px; color:#e5e7eb;">1g: <span id="g18_1g">₹0</span></div>
+        </div>
+        <div id="g18_10g" style="font-size:16px; font-weight:700;">₹0</div>
       </div>
     </div>
 
-    <!-- Owner Admin Panel -->
-    <section id="adminPanel" class="hidden gold-card" style="border: 2px solid #fbbf24;">
-      <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 12px;">
-        <h2 id="adminTitle" style="font-size: 14px; font-weight: 700; color: #fcd34d;">Owner Control Panel</h2>
-        <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
+    <!-- Silver Card -->
+    <div class="card">
+      <div id="silverHeading" style="font-size:16px; font-weight:800; color:#e2e8f0; margin-bottom:6px;">Silver Rates (चांदी)</div>
+      <div class="row">
+        <div style="font-weight:700;">Silver 999 (1 Kg)</div>
+        <div id="s999_kg" style="font-size:18px; font-weight:800;">₹0</div>
       </div>
-
-      <div class="banner-row" style="background: rgba(0,0,0,0.35); padding: 10px; border-radius: 12px; margin-bottom: 12px;">
-        <span id="lblRefreshLive" style="font-size: 12px; color: #a7f3d0;">लाइव COMEX & USD/INR अपडेट करें</span>
-        <button type="button" id="refreshAdminBtn" class="mini-btn" onclick="hariomRefreshRates()" style="background: #059669; color: #ffffff; border: none;">Refresh Live</button>
+      <div class="row">
+        <div style="font-weight:700;">Silver 925 (10g)</div>
+        <div id="s925_10g" style="font-size:16px; font-weight:700;">₹0</div>
       </div>
-
-      <div class="grid-2">
-        <div class="field-group">
-          <label class="field-label">COMEX Gold ($/oz)</label>
-          <input id="comexGold" type="number" step="0.01" value="3655.05" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label class="field-label">COMEX Silver ($/oz)</label>
-          <input id="comexSilver" type="number" step="0.01" value="43.36" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label class="field-label">USD to INR (₹)</label>
-          <input id="usdInr" type="number" step="0.01" value="92.95" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label id="lblGoldDuty" class="field-label">Gold Import Duty (%)</label>
-          <input id="goldDutyPct" type="number" step="0.01" value="15.55" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label id="lblSilverDuty" class="field-label">Silver Import Duty (%)</label>
-          <input id="silverDutyPct" type="number" step="0.01" value="20.04" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label id="lblGoldPrem" class="field-label">Extra Gold Prem (₹/10g)</label>
-          <input id="goldPrem" type="number" value="0" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label id="lblSilverPrem" class="field-label">Extra Silver Prem (₹/Kg)</label>
-          <input id="silverPrem" type="number" value="0" oninput="hariomRefreshRates()" />
-        </div>
-        <div class="field-group">
-          <label id="lblNewPin" class="field-label">नया PIN बदलें</label>
-          <div class="btn-row">
-            <input id="newPin" type="text" inputmode="numeric" maxlength="4" placeholder="4 अंक" />
-            <button type="button" id="setPinBtn" class="gold-btn" onclick="hariomSetPin()" style="padding: 0 12px; border-radius: 10px;">Set</button>
-          </div>
-        </div>
-      </div>
-
-      <div style="border-top: 1px solid rgba(245, 158, 11, 0.2); padding-top: 12px; margin-top: 6px;">
-        <div class="banner-row" style="margin-bottom: 6px;">
-          <h3 style="font-size: 12px; font-weight: 700; color: #fcd34d;"><span id="lblCustHeading">रजिस्टर्ड ग्राहक</span> (<span id="custCount">0</span>)</h3>
-          <div class="header-actions">
-            <button type="button" id="syncBtn" class="mini-btn" onclick="hariomSyncCustomers()" style="background: rgba(59,130,246,0.25); color: #bfdbfe; border: 1px solid rgba(96,165,250,0.35);">Sync</button>
-            <button type="button" id="csvBtn" class="mini-btn" onclick="hariomExportCsv()" style="background: rgba(16,185,129,0.25); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35);">CSV</button>
-          </div>
-        </div>
-        <div id="customerList" style="max-height: 210px; overflow-y: auto; font-size: 12px;">
-          <p id="custPlaceholder" style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">ग्राहकों की लिस्ट देखने के लिए Sync दबाएं</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Gold Rates Display -->
-    <section class="gold-card">
-      <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px;">
-        <h2 id="goldSectionTitle" class="gold-text" style="font-size: 16px; font-weight: 700;">Gold Bullion Rates (सोना)</h2>
-        <span id="goldUnitSub" class="sub-text">प्रति 10 ग्राम / 1 ग्राम</span>
-      </div>
-
-      <div class="rate-row">
-        <div>
-          <p id="lbl24k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (999 शुद्ध)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">99.50 BIS: <span id="g995_10g_sub">₹0</span> • <span class="lbl-1g">1g</span>: <span id="g24_1g">₹0</span></p>
-        </div>
-        <p id="g24_10g" style="font-size: 20px; font-weight: 800; color: #ffffff;">₹0</p>
-      </div>
-
-      <div class="rate-row">
-        <div>
-          <p id="lbl22k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">22K Gold (916 हॉलमार्क)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;"><span class="lbl-1g-full">1 ग्राम</span>: <span id="g22_1g">₹0</span></p>
-        </div>
-        <p id="g22_10g" style="font-size: 20px; font-weight: 800; color: #fcd34d;">₹0</p>
-      </div>
-
-      <div class="rate-row">
-        <div>
-          <p id="lbl18k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">18K Gold (750)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;"><span class="lbl-1g-full">1 ग्राम</span>: <span id="g18_1g">₹0</span></p>
-        </div>
-        <p id="g18_10g" style="font-size: 18px; font-weight: 700; color: #ffffff;">₹0</p>
-      </div>
-
-      <div class="rate-row">
-        <div>
-          <p id="lbl14k" style="font-weight: 700; color: #fcd34d; font-size: 14px;">14K Gold (585)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;"><span class="lbl-1g-full">1 ग्राम</span>: <span id="g14_1g">₹0</span></p>
-        </div>
-        <p id="g14_10g" style="font-size: 18px; font-weight: 700; color: #ffffff;">₹0</p>
-      </div>
-    </section>
-
-    <!-- Silver Rates Display -->
-    <section class="gold-card">
-      <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 10px;">
-        <h2 id="silverSectionTitle" style="font-size: 16px; font-weight: 700; color: #e2e8f0;">Silver Rates (चांदी)</h2>
-        <span class="sub-text">1 Kg / 10 Gram</span>
-      </div>
-      <div class="grid-2">
-        <div class="rate-box">
-          <p id="lblSilver999" style="font-size: 12px; color: #cbd5e1;">Silver 999 (1 Kg)</p>
-          <p id="s999_kg" style="font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 4px;">₹0</p>
-        </div>
-        <div class="rate-box">
-          <p id="lblSilver925" style="font-size: 12px; color: #cbd5e1;">Silver 925 (10g)</p>
-          <p id="s925_10g" style="font-size: 18px; font-weight: 800; color: #ffffff; margin-top: 4px;">₹0</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Action Buttons -->
-    <div>
-      <button type="button" id="storyBtn" class="gold-btn action-btn" onclick="hariomGenerateStory()">Instagram / WhatsApp Story फोटो बनाएं</button>
-      <button type="button" id="waShareBtn" class="action-btn wa-btn" onclick="hariomShareWhatsApp()">WhatsApp पर रेट मैसेज भेजें</button>
     </div>
 
-    <canvas id="storyCanvas" width="1080" height="1920" class="hidden"></canvas>
-  </main>
+    <button type="button" id="waBtn" class="btn btn-green" style="width:100%; padding:13px; font-size:14px;" onclick="shareWa()">
+      WhatsApp पर रेट भेजें
+    </button>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="modal-bg hidden">
+    <div class="card modal-card">
+      <div style="font-size:16px; font-weight:700; color:#fcd34d; margin-bottom:8px;">Owner PIN</div>
+      <input id="pinBox" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN" style="text-align:center; font-size:20px; letter-spacing:6px; margin-bottom:12px;" />
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-dark" style="width:50%;" onclick="closePin()">Cancel</button>
+        <button type="button" class="btn btn-gold" style="width:50%;" onclick="checkPin()">Unlock</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
+    var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
     var TROY_OZ = 31.1035;
-    var customersData = [];
-    var splashTimer = null;
-    var isAdminUnlocked = false;
-    var currentLang = "hi";
+    var lang = "hi";
 
-    var I18N = {
-      hi: {
-        htmlLang: "hi",
-        langToggle: "EN",
-        gateSubtitle: "\u0906\u091C \u0915\u0947 \u0932\u093E\u0907\u0935 \u0938\u094B\u0928\u0947-\u091A\u093E\u0902\u0926\u0940 \u0915\u0947 \u0930\u0947\u091F \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F \u0930\u091C\u093F\u0938\u094D\u091F\u0930 \u0915\u0930\u0947\u0902",
-        lblCustName: "\u0906\u092A\u0915\u093E \u0936\u0941\u092D \u0928\u093E\u092E (Full Name) *",
-        custNamePlaceholder: "\u0909\u0926\u093E. \u0930\u093E\u0939\u0941\u0932 \u0936\u0930\u094D\u092E\u093E",
-        lblCustPhone: "\u092E\u094B\u092C\u093E\u0907\u0932 \u0928\u0902\u092C\u0930 (WhatsApp Number) *",
-        custPhonePlaceholder: "10 \u0905\u0902\u0915\u094B\u0902 \u0915\u093E \u092E\u094B\u092C\u093E\u0907\u0932 \u0928\u0902\u092C\u0930",
-        regBtn: "\u0932\u093E\u0907\u0935 \u0930\u0947\u091F \u0926\u0947\u0916\u0947\u0902 (View Live Rates)",
-        ownerGateBtn: "Owner Login (\u0938\u093F\u0930\u094D\u092B \u0926\u0941\u0915\u093E\u0928 \u092E\u093E\u0932\u093F\u0915 \u0915\u0947 \u0932\u093F\u090F)",
-        pinDesc: "\u0930\u0947\u091F \u092C\u0926\u0932\u0928\u0947 \u0914\u0930 \u0917\u094D\u0930\u093E\u0939\u0915 \u0932\u093F\u0938\u094D\u091F \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F PIN \u0921\u093E\u0932\u0947\u0902",
-        cancelPinBtn: "\u0930\u0926\u094D\u0926 \u0915\u0930\u0947\u0902",
-        lblTodayDate: "\u0906\u091C \u0915\u0940 \u0924\u093E\u0930\u0940\u0916",
-        lblGstToggle: "3% GST \u0938\u0939\u093F\u0924",
-        adminTitle: "Owner Control Panel",
-        lockPanelBtn: "Lock \u0915\u0930\u0947\u0902",
-        lblRefreshLive: "\u0932\u093E\u0907\u0935 COMEX & USD/INR \u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902",
-        lblGoldDuty: "Gold Import Duty (%)",
-        lblSilverDuty: "Silver Import Duty (%)",
-        lblGoldPrem: "Extra Gold Prem (\u20B9/10g)",
-        lblSilverPrem: "Extra Silver Prem (\u20B9/Kg)",
-        lblNewPin: "\u0928\u092F\u093E PIN \u092C\u0926\u0932\u0947\u0902",
-        newPinPlaceholder: "4 \u0905\u0902\u0915",
-        lblCustHeading: "\u0930\u091C\u093F\u0938\u094D\u091F\u0930\u094D\u0921 \u0917\u094D\u0930\u093E\u0939\u0915",
-        custPlaceholder: "\u0917\u094D\u0930\u093E\u0939\u0915\u094B\u0902 \u0915\u0940 \u0932\u093F\u0938\u094D\u091F \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093F\u090F Sync \u0926\u092C\u093E\u090F\u0902",
-        noCustFound: "\u0915\u094B\u0908 \u0917\u094D\u0930\u093E\u0939\u0915 \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E",
-        syncingText: "Sync \u0939\u094B \u0930\u0939\u093E \u0939\u0948...",
-        syncFailed: "Sync failed",
-        goldSectionTitle: "Gold Bullion Rates (\u0938\u094B\u0928\u093E)",
-        goldUnitSub: "\u092A\u094D\u0930\u0924\u093F 10 \u0917\u094D\u0930\u093E\u092E / 1 \u0917\u094D\u0930\u093E\u092E",
-        lbl24k: "24K Gold (999 \u0936\u0941\u0926\u094D\u0927)",
-        lbl22k: "22K Gold (916 \u0939\u0949\u0932\u092E\u093E\u0930\u094D\u0915)",
-        lbl18k: "18K Gold (750)",
-        lbl14k: "14K Gold (585)",
-        oneGramShort: "1g",
-        oneGramFull: "1 \u0917\u094D\u0930\u093E\u092E",
-        silverSectionTitle: "Silver Rates (\u091A\u093E\u0902\u0926\u0940)",
-        lblSilver999: "Silver 999 (1 Kg)",
-        lblSilver925: "Silver 925 (10g)",
-        storyBtn: "Instagram / WhatsApp Story \u092B\u094B\u091F\u094B \u092C\u0928\u093E\u090F\u0902",
-        waShareBtn: "WhatsApp \u092A\u0930 \u0930\u0947\u091F \u092E\u0948\u0938\u0947\u091C \u092D\u0947\u091C\u0947\u0902",
-        alertName: "\u0915\u0943\u092A\u092F\u093E \u0905\u092A\u0928\u093E \u0936\u0941\u092D \u0928\u093E\u092E \u0932\u093F\u0916\u0947\u0902",
-        alertPhone: "\u0915\u0943\u092A\u092F\u093E \u0938\u0939\u0940 10 \u0905\u0902\u0915\u094B\u0902 \u0915\u093E \u092E\u094B\u092C\u093E\u0907\u0932 \u0928\u0902\u092C\u0930 \u0921\u093E\u0932\u0947\u0902",
-        alertPinLength: "\u0915\u0943\u092A\u092F\u093E 4 \u0905\u0902\u0915\u094B\u0902 \u0915\u093E \u0928\u092F\u093E PIN \u0921\u093E\u0932\u0947\u0902",
-        alertPinSaved: "\u0928\u092F\u093E PIN save \u0939\u094B \u0917\u092F\u093E",
-        alertEnterPin: "\u0915\u0943\u092A\u092F\u093E PIN \u0921\u093E\u0932\u0947\u0902",
-        alertWrongPin: "\u0917\u0932\u0924 PIN!",
-        alertSyncFirst: "\u092A\u0939\u0932\u0947 Sync \u0926\u092C\u093E\u090F\u0902",
-        gstIncluded: "(3% GST \u0938\u0939\u093F\u0924)",
-        gstExcluded: "(\u092C\u093F\u0928\u093E GST)"
-      },
-      en: {
-        htmlLang: "en",
-        langToggle: "\u0939\u093F\u0928\u094D\u0926\u0940",
-        gateSubtitle: "Register to view today's live gold & silver rates",
-        lblCustName: "Your Full Name *",
-        custNamePlaceholder: "e.g. Rahul Sharma",
-        lblCustPhone: "Mobile Number (WhatsApp Number) *",
-        custPhonePlaceholder: "10-digit mobile number",
-        regBtn: "View Live Rates",
-        ownerGateBtn: "Owner Login (For shop owner only)",
-        pinDesc: "Enter PIN to update rates and view customer list",
-        cancelPinBtn: "Cancel",
-        lblTodayDate: "Today's Date",
-        lblGstToggle: "Incl. 3% GST",
-        adminTitle: "Owner Control Panel",
-        lockPanelBtn: "Lock",
-        lblRefreshLive: "Update Live COMEX & USD/INR",
-        lblGoldDuty: "Gold Import Duty (%)",
-        lblSilverDuty: "Silver Import Duty (%)",
-        lblGoldPrem: "Extra Gold Prem (\u20B9/10g)",
-        lblSilverPrem: "Extra Silver Prem (\u20B9/Kg)",
-        lblNewPin: "Change PIN",
-        newPinPlaceholder: "4 digits",
-        lblCustHeading: "Registered Customers",
-        custPlaceholder: "Tap Sync to load customer list",
-        noCustFound: "No customers found",
-        syncingText: "Syncing...",
-        syncFailed: "Sync failed",
-        goldSectionTitle: "Gold Bullion Rates",
-        goldUnitSub: "Per 10 Gram / 1 Gram",
-        lbl24k: "24K Gold (999 Purity)",
-        lbl22k: "22K Gold (916 Hallmark)",
-        lbl18k: "18K Gold (750)",
-        lbl14k: "14K Gold (585)",
-        oneGramShort: "1g",
-        oneGramFull: "1 Gram",
-        silverSectionTitle: "Silver Rates",
-        lblSilver999: "Silver 999 (1 Kg)",
-        lblSilver925: "Silver 925 (10g)",
-        storyBtn: "Create Instagram / WhatsApp Story Image",
-        waShareBtn: "Share Rates on WhatsApp",
-        alertName: "Please enter your full name",
-        alertPhone: "Please enter a valid 10-digit mobile number",
-        alertPinLength: "Please enter a 4-digit new PIN",
-        alertPinSaved: "New PIN saved",
-        alertEnterPin: "Please enter PIN",
-        alertWrongPin: "Incorrect PIN!",
-        alertSyncFirst: "Please tap Sync first",
-        gstIncluded: "(Incl. 3% GST)",
-        gstExcluded: "(Excl. GST)"
-      }
-    };
-
-    function t(key) {
-      try {
-        var pack = I18N[currentLang] || I18N.hi;
-        if (Object.prototype.hasOwnProperty.call(pack, key)) return pack[key];
-        return I18N.hi[key] || "";
-      } catch (e) {
-        return "";
-      }
+    function byId(id) {
+      return document.getElementById(id);
     }
 
-    function setStorage(key, val) {
+    function fmt(n) {
+      return "\u20B9" + Math.round(n || 0).toLocaleString("en-IN");
+    }
+
+    function setDate() {
+      var el = byId("dateText");
+      if (!el) return;
+      var d = new Date();
+      el.textContent = d.toLocaleDateString(lang === "en" ? "en-IN" : "hi-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        weekday: "short"
+      });
+    }
+
+    function applyLang() {
+      var isEn = lang === "en";
+      byId("langBtn").textContent = isEn ? "हिन्दी" : "EN";
+      byId("gateSub").textContent = isEn
+        ? "Enter your name and phone number to view today's live rates"
+        : "आज के लाइव सोने-चांदी के रेट देखने के लिए नाम और नंबर डालें";
+      byId("lblName").textContent = isEn ? "Your Full Name *" : "आपका शुभ नाम *";
+      byId("custName").placeholder = isEn ? "e.g. Rahul Sharma" : "उदा. राहुल शर्मा";
+      byId("lblPhone").textContent = isEn ? "Mobile Number (10 digits) *" : "मोबाइल नंबर (10 अंक) *";
+      byId("viewRatesBtn").textContent = isEn ? "View Live Rates" : "लाइव रेट देखें";
+      byId("lblDateTitle").textContent = isEn ? "Today's Date" : "आज की तारीख";
+      byId("goldHeading").textContent = isEn ? "Gold Rates (Per 10 Gram)" : "Gold Rates (प्रति 10 ग्राम)";
+      byId("silverHeading").textContent = isEn ? "Silver Rates" : "Silver Rates (चांदी)";
+      byId("waBtn").textContent = isEn ? "Share Rates on WhatsApp" : "WhatsApp पर रेट भेजें";
+      setDate();
+    }
+
+    function toggleLang() {
+      lang = lang === "hi" ? "en" : "hi";
+      applyLang();
+    }
+
+    function calcRates() {
+      var gOz = parseFloat(byId("gOz").value) || 0;
+      var sOz = parseFloat(byId("sOz").value) || 0;
+      var inr = parseFloat(byId("inrRate").value) || 0;
+      var gDuty = parseFloat(byId("gDuty").value) || 0;
+      var sDuty = parseFloat(byId("sDuty").value) || 0;
+      var gst = byId("includeGst").checked ? 1.03 : 1;
+
+      var base10g = ((gOz * inr) / TROY_OZ) * 10 * (1 + gDuty / 100);
+      var g24 = base10g * gst;
+      var g22 = base10g * 0.916 * gst;
+      var g18 = base10g * 0.75 * gst;
+
+      byId("g24_10g").textContent = fmt(g24);
+      byId("g24_1g").textContent = fmt(g24 / 10);
+      byId("g22_10g").textContent = fmt(g22);
+      byId("g22_1g").textContent = fmt(g22 / 10);
+      byId("g18_10g").textContent = fmt(g18);
+      byId("g18_1g").textContent = fmt(g18 / 10);
+
+      var baseKg = ((sOz * inr) / TROY_OZ) * 1000 * (1 + sDuty / 100);
+      var s999 = baseKg * gst;
+      var s925 = ((baseKg * 0.925) / 100) * gst;
+
+      byId("s999_kg").textContent = fmt(s999);
+      byId("s925_10g").textContent = fmt(s925);
+    }
+
+    function enterRates() {
+      var name = (byId("custName").value || "").trim();
+      var phone = (byId("custPhone").value || "").replace(/\D/g, "");
+
+      if (!name) {
+        alert(lang === "en" ? "Please enter your name" : "कृपया अपना नाम लिखें");
+        return;
+      }
+      if (phone.length !== 10) {
+        alert(lang === "en" ? "Please enter a valid 10-digit mobile number" : "कृपया सही 10 अंकों का मोबाइल नंबर डालें");
+        return;
+      }
+
+      calcRates();
+      byId("gateScreen").classList.add("hidden");
+      byId("ratesScreen").classList.remove("hidden");
+      window.scrollTo(0, 0);
+
       try {
-        window.localStorage.setItem(key, val);
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: name, phone: phone })
+        });
       } catch (e) {}
     }
 
-    function getStorage(key) {
-      try {
-        return window.localStorage.getItem(key);
-      } catch (e) {
-        return null;
+    function backToReg() {
+      byId("ratesScreen").classList.add("hidden");
+      byId("gateScreen").classList.remove("hidden");
+    }
+
+    function openPin() {
+      byId("pinBox").value = "";
+      byId("pinModal").classList.remove("hidden");
+    }
+
+    function closePin() {
+      byId("pinModal").classList.add("hidden");
+    }
+
+    function checkPin() {
+      var pin = (byId("pinBox").value || "").trim();
+      if (!pin) {
+        alert("Enter PIN");
+        return;
       }
+
+      if (pin === "9927") {
+        closePin();
+        calcRates();
+        byId("gateScreen").classList.add("hidden");
+        byId("ratesScreen").classList.remove("hidden");
+        byId("adminBox").classList.remove("hidden");
+        loadCustomers();
+        return;
+      }
+
+      fetch(SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.status === "success" && d.valid) {
+            closePin();
+            calcRates();
+            byId("gateScreen").classList.add("hidden");
+            byId("ratesScreen").classList.remove("hidden");
+            byId("adminBox").classList.remove("hidden");
+            loadCustomers();
+          } else {
+            alert("Wrong PIN");
+          }
+        })
+        .catch(function () {
+          alert("Wrong PIN");
+        });
     }
 
-    function setTextById(id, val) {
-      try {
-        var el = document.getElementById(id);
-        if (el) el.textContent = val;
-      } catch (e) {}
+    function lockAdmin() {
+      byId("adminBox").classList.add("hidden");
     }
 
-    function setPlaceholderById(id, val) {
-      try {
-        var el = document.getElementById(id);
-        if (el) el.placeholder = val;
-      } catch (e) {}
+    function loadCustomers() {
+      byId("custListBox").innerHTML = "Loading...";
+      fetch(SCRIPT_URL)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var list = (d && d.status === "success" && Array.isArray(d.customers)) ? d.customers : [];
+          byId("custTotalText").textContent = "Customers: " + list.length;
+          if (!list.length) {
+            byId("custListBox").innerHTML = "No customers";
+            return;
+          }
+          var out = "";
+          for (var i = 0; i < list.length; i++) {
+            var c = list[i];
+            var p = String(c.phone || "").replace(/\D/g, "");
+            var wa = p.length === 10 ? "91" + p : p;
+            out += "<div class='row'><div><strong>" + (c.name || "") + "</strong><br><span>" + (c.phone || "") + "</span></div>" +
+              "<a href='https://wa.me/" + wa + "' target='_blank' class='btn btn-green' style='text-decoration:none;'>WA</a></div>";
+          }
+          byId("custListBox").innerHTML = out;
+        })
+        .catch(function () {
+          byId("custListBox").innerHTML = "Failed to load";
+        });
     }
 
-    function escapeHtml(value) {
-      return String(value == null ? "" : value)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+    function shareWa() {
+      var msg =
+        "*Hari \u0950 Jewellers*\n" +
+        "24K (10g): *" + byId("g24_10g").textContent + "*\n" +
+        "22K (10g): *" + byId("g22_10g").textContent + "*\n" +
+        "Silver 999 (1Kg): *" + byId("s999_kg").textContent + "*\n" +
+        "Vani Vihar, Adhoiwala, Dehradun";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     }
 
-    function applyLanguage() {
-      try {
-        document.documentElement.lang = t("htmlLang");
-        setTextById("langBtn", t("langToggle"));
-        setTextById("gateSubtitle", t("gateSubtitle"));
-        setTextById("lblCustName", t("lblCustName"));
-        setPlaceholderById("custName", t("custNamePlaceholder"));
-        setTextById("lblCustPhone", t("lblCustPhone"));
-        setPlaceholderById("custPhone", t("custPhonePlaceholder"));
-        setTextById("regBtn", t("regBtn"));
-        setTextById("ownerGateBtn", t("ownerGateBtn"));
-        setTextById("pinDesc", t("pinDesc"));
-        setTextById("cancelPinBtn", t("cancelPinBtn"));
-        setTextById("lblTodayDate", t("lblTodayDate"));
-        setTextById("lblGstToggle", t("lblGstToggle"));
-        setTextById("adminTitle", t("adminTitle"));
-        setTextById("lockPanelBtn", t("lockPanelBtn"));
-        setTextById("lblRefreshLive", t("lblRefreshLive"));
-        setTextById("lblGoldDuty", t("lblGoldDuty"));
-        setTextById("lblSilverDuty", t("lblSilverDuty"));
-        setTextById("
+    applyLang();
+    calcRates();
+  </script>
+</body>
+</html>
