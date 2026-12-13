@@ -52,6 +52,50 @@ font-size: 15px;
 }
 input:focus { outline: none; border-color: #f9e29c; }
 
+/* 1-Second Floating Intro Overlay */
+#introSplash {
+position: fixed;
+inset: 0;
+z-index: 1200;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 20px;
+background: radial-gradient(circle at center, rgba(58, 26, 10, 0.96) 0%, rgba(16, 7, 3, 0.98) 100%);
+pointer-events: none;
+transition: opacity 0.25s ease;
+}
+.floating-credit {
+text-align: center;
+font-size: clamp(28px, 7.5vw, 52px);
+font-weight: 900;
+letter-spacing: 1.5px;
+line-height: 1.2;
+background: linear-gradient(to right, #fff1b8, #f5c84c, #d4af37, #fff1b8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+filter: drop-shadow(0 8px 24px rgba(212, 175, 55, 0.45));
+animation: floatBig1s 1s ease-in-out forwards;
+}
+@keyframes floatBig1s {
+0% {
+opacity: 0;
+transform: translateY(22px) scale(0.84);
+}
+22% {
+opacity: 1;
+transform: translateY(-6px) scale(1.04);
+}
+55% {
+opacity: 1;
+transform: translateY(5px) scale(1);
+}
+100% {
+opacity: 0;
+transform: translateY(-16px) scale(1.06);
+}
+}
+
 /* Registration Gate */
 #regGate {
 position: fixed; inset: 0; z-index: 999;
@@ -126,6 +170,11 @@ border: 1px solid rgba(245, 158, 11, 0.2); margin-top: 8px;
 </style>
 </head>
 <body>
+
+<!-- 1-Second Floating Intro Overlay -->
+<div id="introSplash" class="hidden" aria-hidden="true">
+<div class="floating-credit">By NEELKAMAL UNIYAL</div>
+</div>
 
 <!-- Mandatory Customer Registration Gate -->
 <div id="regGate">
@@ -356,6 +405,7 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
 const TROY_OZ = 31.1035;
 let customersData = [];
+let splashTimer = null;
 
 function setStorage(key, val) {
 try { localStorage.setItem(key, val); } catch (e) {}
@@ -371,6 +421,32 @@ if (gate) {
 gate.classList.add("hidden");
 gate.style.cssText = "display: none !important; visibility: hidden !important;";
 }
+}
+
+function showFloatingCreditFor1Sec() {
+const splash = document.getElementById("introSplash");
+const credit = splash ? splash.querySelector(".floating-credit") : null;
+if (!splash) return;
+
+if (splashTimer) {
+clearTimeout(splashTimer);
+splashTimer = null;
+}
+
+splash.classList.remove("hidden");
+splash.style.display = "flex";
+splash.style.opacity = "1";
+
+if (credit) {
+credit.style.animation = "none";
+void credit.offsetWidth;
+credit.style.animation = "floatBig1s 1s ease-in-out forwards";
+}
+
+splashTimer = setTimeout(function () {
+splash.classList.add("hidden");
+splash.style.display = "none";
+}, 1000);
 }
 
 function hariomOpenPin() {
@@ -494,8 +570,9 @@ return;
 
 setStorage("hariom_cust_name", name);
 setStorage("hariom_cust_phone", phone);
-hideGate();
 hariomRefreshRates();
+hideGate();
+showFloatingCreditFor1Sec();
 saveCustomerToSheet(name, phone);
 }
 
@@ -684,6 +761,7 @@ setTodayDate();
 hariomRefreshRates();
 if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
 hideGate();
+showFloatingCreditFor1Sec();
 }
 </script>
 </body>
