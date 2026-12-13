@@ -66,7 +66,7 @@
       text-align: center;
       background: radial-gradient(circle at top, #2d1408 0%, #1a0b05 75%);
       opacity: 1;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
       pointer-events: all;
     }
     #splash-screen.hide {
@@ -85,7 +85,7 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 12px 28px rgba(245, 197, 66, 0.35));
-      animation: floatSplash 1s ease-in-out forwards;
+      animation: floatSplash 0.9s ease-in-out forwards;
     }
     @keyframes floatSplash {
       0% { transform: translateY(18px) scale(0.82); opacity: 0.2; }
@@ -93,7 +93,7 @@
       100% { transform: translateY(-4px) scale(1); opacity: 1; }
     }
 
-    /* Admin-Only Elements: Hidden by default, shown only in Admin mode */
+    /* Admin-Only Elements */
     #lockBtn,
     #tickerBar,
     #dateBanner .gst-box {
@@ -104,8 +104,6 @@
     body.admin-unlocked #dateBanner .gst-box {
       display: flex !important;
     }
-
-    /* Admin Date-Only Mode: Only Date & Admin controls visible when Admin panel is open */
     body.admin-date-only main > *:not(#dateBanner):not(#adminPanel) {
       display: none !important;
     }
@@ -117,14 +115,14 @@
 
     /* Registration Gate */
     #regGate {
-      position: fixed; inset: 0; z-index: 999;
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px; background: rgba(0, 0, 0, 0.92);
-    }
-    #regGate #lockBtn,
-    #regGate #tickerBar,
-    #regGate .gst-box {
-      display: none !important;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.92);
     }
     .gate-box { width: 100%; max-width: 420px; padding: 24px; border-radius: 24px; text-align: center; }
     .gate-logo { width: 105px; height: 105px; object-fit: contain; margin: 0 auto 10px; display: block; }
@@ -436,21 +434,21 @@
       <div class="rate-row">
         <div>
           <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">22K Gold (916 हॉलमार्क)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g22_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g22_1g_sub">₹0</span></p>
         </div>
         <p id="g22_10g" style="font-size: 20px; font-weight: 800; color: #fcd34d;">₹0</p>
       </div>
       <div class="rate-row">
         <div>
           <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">18K Gold (750)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g18_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g18_1g_sub">₹0</span></p>
         </div>
         <p id="g18_10g" style="font-size: 18px; font-weight: 700; color: #fff;">₹0</p>
       </div>
       <div class="rate-row">
         <div>
           <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">14K Gold (585)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g14_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g14_1g_sub">₹0</span></p>
         </div>
         <p id="g14_10g" style="font-size: 18px; font-weight: 700; color: #fff;">₹0</p>
       </div>
@@ -493,16 +491,21 @@
     const TROY_OZ = 31.1035;
     let customersData = [];
 
-    (function initSplash() {
-      const splash = document.getElementById("splash-screen");
-      if (!splash) return;
-      setTimeout(function () {
+    function dismissSplashNow() {
+      try {
+        const splash = document.getElementById("splash-screen");
+        if (!splash) return;
         splash.classList.add("hide");
         setTimeout(function () {
-          splash.remove();
-        }, 400);
-      }, 1000);
-    })();
+          try { splash.remove(); } catch (e) {}
+        }, 320);
+      } catch (e) {}
+    }
+
+    setTimeout(dismissSplashNow, 950);
+    window.addEventListener("load", function () {
+      setTimeout(dismissSplashNow, 950);
+    });
 
     function setStorage(key, val) {
       try { localStorage.setItem(key, val); } catch (e) {}
@@ -512,11 +515,24 @@
       try { return localStorage.getItem(key); } catch (e) { return null; }
     }
 
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
     function hideGate() {
       const gate = document.getElementById("regGate");
       if (gate) {
         gate.classList.add("hidden");
         gate.style.cssText = "display: none !important; visibility: hidden !important;";
+      }
+    }
+
+    function showGate() {
+      const gate = document.getElementById("regGate");
+      if (gate) {
+        gate.classList.remove("hidden");
+        gate.style.cssText = "display: flex !important; visibility: visible !important;";
       }
     }
 
@@ -572,65 +588,69 @@
     }
 
     function loadSavedSettings() {
-      if (getStorage("hoj_gold_v3")) document.getElementById("comexGold").value = getStorage("hoj_gold_v3");
-      if (getStorage("hoj_silver_v3")) document.getElementById("comexSilver").value = getStorage("hoj_silver_v3");
-      if (getStorage("hoj_inr_v3")) document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
-      if (getStorage("hoj_gduty_v3")) document.getElementById("goldDutyPct").value = getStorage("hoj_gduty_v3");
-      if (getStorage("hoj_sduty_v3")) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
-      if (getStorage("hoj_gprem_v3")) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
-      if (getStorage("hoj_sprem_v3")) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
-      if (getStorage("hoj_gst_v3") !== null) {
-        document.getElementById("gstToggle").checked = getStorage("hoj_gst_v3") === "true";
-      }
+      try {
+        if (getStorage("hoj_gold_v3")) document.getElementById("comexGold").value = getStorage("hoj_gold_v3");
+        if (getStorage("hoj_silver_v3")) document.getElementById("comexSilver").value = getStorage("hoj_silver_v3");
+        if (getStorage("hoj_inr_v3")) document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
+        if (getStorage("hoj_gduty_v3")) document.getElementById("goldDutyPct").value = getStorage("hoj_gduty_v3");
+        if (getStorage("hoj_sduty_v3")) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
+        if (getStorage("hoj_gprem_v3")) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
+        if (getStorage("hoj_sprem_v3")) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
+        if (getStorage("hoj_gst_v3") !== null) {
+          document.getElementById("gstToggle").checked = getStorage("hoj_gst_v3") === "true";
+        }
+      } catch (e) {}
     }
 
     function hariomRefreshRates() {
-      const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
-      const silverOz = parseFloat(document.getElementById("comexSilver").value) || 0;
-      const inr = parseFloat(document.getElementById("usdinr").value) || 0;
-      const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
-      const sDutyPct = parseFloat(document.getElementById("silverDutyPct").value) || 0;
-      const gPrem = parseFloat(document.getElementById("goldPrem").value) || 0;
-      const sPrem = parseFloat(document.getElementById("silverPrem").value) || 0;
-      const gstChecked = document.getElementById("gstToggle").checked;
-      const gstMult = gstChecked ? 1.03 : 1;
+      try {
+        const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
+        const silverOz = parseFloat(document.getElementById("comexSilver").value) || 0;
+        const inr = parseFloat(document.getElementById("usdinr").value) || 0;
+        const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
+        const sDutyPct = parseFloat(document.getElementById("silverDutyPct").value) || 0;
+        const gPrem = parseFloat(document.getElementById("goldPrem").value) || 0;
+        const sPrem = parseFloat(document.getElementById("silverPrem").value) || 0;
+        const gstChecked = document.getElementById("gstToggle").checked;
+        const gstMult = gstChecked ? 1.03 : 1;
 
-      setStorage("hoj_gold_v3", goldOz);
-      setStorage("hoj_silver_v3", silverOz);
-      setStorage("hoj_inr_v3", inr);
-      setStorage("hoj_gduty_v3", gDutyPct);
-      setStorage("hoj_sduty_v3", sDutyPct);
-      setStorage("hoj_gprem_v3", gPrem);
-      setStorage("hoj_sprem_v3", sPrem);
-      setStorage("hoj_gst_v3", String(gstChecked));
+        setStorage("hoj_gold_v3", goldOz);
+        setStorage("hoj_silver_v3", silverOz);
+        setStorage("hoj_inr_v3", inr);
+        setStorage("hoj_gduty_v3", gDutyPct);
+        setStorage("hoj_sduty_v3", sDutyPct);
+        setStorage("hoj_gprem_v3", gPrem);
+        setStorage("hoj_sprem_v3", sPrem);
+        setStorage("hoj_gst_v3", String(gstChecked));
 
-      document.getElementById("tickerGold").textContent = "$" + goldOz.toFixed(2);
-      document.getElementById("tickerSilver").textContent = "$" + silverOz.toFixed(2);
-      document.getElementById("tickerInr").textContent = "₹" + inr.toFixed(2);
+        setText("tickerGold", "$" + goldOz.toFixed(2));
+        setText("tickerSilver", "$" + silverOz.toFixed(2));
+        setText("tickerInr", "₹" + inr.toFixed(2));
 
-      const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
-      const g24_10g = gBase10g * gstMult;
-      const g995_10g = gBase10g * 0.995 * gstMult;
-      const g22_10g = gBase10g * 0.916 * gstMult;
-      const g18_10g = gBase10g * 0.75 * gstMult;
-      const g14_10g = gBase10g * 0.585 * gstMult;
+        const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
+        const g24_10g = gBase10g * gstMult;
+        const g995_10g = gBase10g * 0.995 * gstMult;
+        const g22_10g = gBase10g * 0.916 * gstMult;
+        const g18_10g = gBase10g * 0.75 * gstMult;
+        const g14_10g = gBase10g * 0.585 * gstMult;
 
-      document.getElementById("g24_10g").textContent = formatINR(g24_10g);
-      document.getElementById("g24_1g").textContent = formatINR(g24_10g / 10);
-      document.getElementById("g995_10g_sub").textContent = formatINR(g995_10g);
-      document.getElementById("g22_10g").textContent = formatINR(g22_10g);
-      document.getElementById("g22_1g").textContent = formatINR(g22_10g / 10);
-      document.getElementById("g18_10g").textContent = formatINR(g18_10g);
-      document.getElementById("g18_1g").textContent = formatINR(g18_10g / 10);
-      document.getElementById("g14_10g").textContent = formatINR(g14_10g);
-      document.getElementById("g14_1g").textContent = formatINR(g14_10g / 10);
+        setText("g24_10g", formatINR(g24_10g));
+        setText("g24_1g", formatINR(g24_10g / 10));
+        setText("g995_10g_sub", formatINR(g995_10g));
+        setText("g22_10g", formatINR(g22_10g));
+        setText("g22_1g_sub", formatINR(g22_10g / 10));
+        setText("g18_10g", formatINR(g18_10g));
+        setText("g18_1g_sub", formatINR(g18_10g / 10));
+        setText("g14_10g", formatINR(g14_10g));
+        setText("g14_1g_sub", formatINR(g14_10g / 10));
 
-      const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
-      const s999_kg = sBaseKg * gstMult;
-      const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
+        const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
+        const s999_kg = sBaseKg * gstMult;
+        const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
 
-      document.getElementById("s999_kg").textContent = formatINR(s999_kg);
-      document.getElementById("s925_10g").textContent = formatINR(s925_10g);
+        setText("s999_kg", formatINR(s999_kg));
+        setText("s925_10g", formatINR(s925_10g));
+      } catch (e) {}
     }
 
     async function fetchLiveComex(manualClick) {
@@ -1153,8 +1173,11 @@
       if (!document.hidden) checkDueWhatsAppSchedules();
     });
     window.addEventListener("pageshow", checkDueWhatsAppSchedules);
+
     if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
       hideGate();
+    } else {
+      showGate();
     }
     fetchLiveComex(false);
   </script>
