@@ -30,6 +30,21 @@
       justify-content: space-between;
       gap: 8px;
     }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mini-logo {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
     .brand-title { font-size: 18px; font-weight: 800; color: #f9e29c; }
     .brand-sub { font-size: 11px; color: #fcd34d; }
     .btn {
@@ -51,7 +66,16 @@
       padding: 16px;
     }
     .gate-box { max-width: 420px; margin: 24px auto; text-align: center; }
-    .logo-img { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 10px; display: block; background: #fff; border-radius: 14px; padding: 4px; }
+    .logo-img {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      margin: 0 auto 10px;
+      display: block;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 4px;
+    }
     .field { text-align: left; margin-bottom: 12px; }
     label { display: block; font-size: 12px; color: #fcd34d; margin-bottom: 5px; }
     input {
@@ -77,15 +101,56 @@
       z-index: 50;
     }
     .modal-card { width: 100%; max-width: 320px; text-align: center; }
+
+    /* 1-Second Floating Credit Overlay */
+    #introSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(58, 26, 10, 0.95) 0%, rgba(16, 7, 3, 0.98) 100%);
+      pointer-events: none;
+    }
+    .floating-credit {
+      text-align: center;
+      font-size: clamp(26px, 7vw, 48px);
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #f9e29c;
+      text-shadow: 0 4px 24px rgba(212, 175, 55, 0.45);
+      animation: floatCredit1s 1s ease-in-out forwards;
+    }
+    @keyframes floatCredit1s {
+      0% { opacity: 0; transform: translateY(20px) scale(0.88); }
+      25% { opacity: 1; transform: translateY(-4px) scale(1.03); }
+      65% { opacity: 1; transform: translateY(4px) scale(1); }
+      100% { opacity: 0; transform: translateY(-16px) scale(1.05); }
+    }
   </style>
 </head>
 <body>
 
+  <!-- 1-Second Floating Intro Credit -->
+  <div id="introSplash" class="hidden" aria-hidden="true">
+    <div class="floating-credit">By NEELKAMAL UNIYAL</div>
+  </div>
+
   <header>
     <div class="header-inner">
-      <div>
-        <div class="brand-title">Hari ॐ Jewellers</div>
-        <div class="brand-sub">Vani Vihar, Adhoiwala, Dehradun</div>
+      <div class="header-brand">
+        <img
+          src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers"
+          alt="Logo"
+          class="mini-logo"
+          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22 viewBox=%220 0 80 80%22><rect width=%2280%22 height=%2280%22 rx=%2216%22 fill=%22%232b1308%22/><text x=%2240%22 y=%2253%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%23f9e29c%22>%E0%A5%90</text></svg>';"
+        />
+        <div>
+          <div class="brand-title">Hari ॐ Jewellers</div>
+          <div class="brand-sub">Vani Vihar, Adhoiwala, Dehradun</div>
+        </div>
       </div>
       <div style="display:flex; gap:6px;">
         <button type="button" id="langBtn" class="btn btn-dark" onclick="toggleLang()">EN</button>
@@ -97,7 +162,12 @@
   <!-- Registration Screen -->
   <div id="gateScreen" class="wrap">
     <div class="card gate-box">
-      <img src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" alt="Logo" class="logo-img" />
+      <img
+        src="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers"
+        alt="Hari ॐ Jewellers Logo"
+        class="logo-img"
+        onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22><rect width=%22120%22 height=%22120%22 rx=%2220%22 fill=%22%232b1308%22/><text x=%2260%22 y=%2278%22 font-size=%2260%22 text-anchor=%22middle%22 fill=%22%23f9e29c%22>%E0%A5%90</text></svg>';"
+      />
       <h1 class="brand-title" style="font-size:22px; margin-bottom:4px;">Hari ॐ Jewellers</h1>
       <p id="gateSub" style="font-size:13px; color:#fde68a; margin-bottom:14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए नाम और नंबर डालें</p>
 
@@ -234,6 +304,7 @@
     var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
     var TROY_OZ = 31.1035;
     var lang = "hi";
+    var splashTimer = null;
 
     function byId(id) {
       return document.getElementById(id);
@@ -241,6 +312,28 @@
 
     function fmt(n) {
       return "\u20B9" + Math.round(n || 0).toLocaleString("en-IN");
+    }
+
+    function showCredit1s() {
+      var splash = byId("introSplash");
+      var credit = splash ? splash.querySelector(".floating-credit") : null;
+      if (!splash) return;
+
+      if (splashTimer) {
+        clearTimeout(splashTimer);
+        splashTimer = null;
+      }
+
+      splash.classList.remove("hidden");
+      if (credit) {
+        credit.style.animation = "none";
+        void credit.offsetWidth;
+        credit.style.animation = "floatCredit1s 1s ease-in-out forwards";
+      }
+
+      splashTimer = setTimeout(function () {
+        splash.classList.add("hidden");
+      }, 1000);
     }
 
     function setDate() {
@@ -256,175 +349,4 @@
     }
 
     function applyLang() {
-      var isEn = lang === "en";
-      byId("langBtn").textContent = isEn ? "हिन्दी" : "EN";
-      byId("gateSub").textContent = isEn
-        ? "Enter your name and phone number to view today's live rates"
-        : "आज के लाइव सोने-चांदी के रेट देखने के लिए नाम और नंबर डालें";
-      byId("lblName").textContent = isEn ? "Your Full Name *" : "आपका शुभ नाम *";
-      byId("custName").placeholder = isEn ? "e.g. Rahul Sharma" : "उदा. राहुल शर्मा";
-      byId("lblPhone").textContent = isEn ? "Mobile Number (10 digits) *" : "मोबाइल नंबर (10 अंक) *";
-      byId("viewRatesBtn").textContent = isEn ? "View Live Rates" : "लाइव रेट देखें";
-      byId("lblDateTitle").textContent = isEn ? "Today's Date" : "आज की तारीख";
-      byId("goldHeading").textContent = isEn ? "Gold Rates (Per 10 Gram)" : "Gold Rates (प्रति 10 ग्राम)";
-      byId("silverHeading").textContent = isEn ? "Silver Rates" : "Silver Rates (चांदी)";
-      byId("waBtn").textContent = isEn ? "Share Rates on WhatsApp" : "WhatsApp पर रेट भेजें";
-      setDate();
-    }
-
-    function toggleLang() {
-      lang = lang === "hi" ? "en" : "hi";
-      applyLang();
-    }
-
-    function calcRates() {
-      var gOz = parseFloat(byId("gOz").value) || 0;
-      var sOz = parseFloat(byId("sOz").value) || 0;
-      var inr = parseFloat(byId("inrRate").value) || 0;
-      var gDuty = parseFloat(byId("gDuty").value) || 0;
-      var sDuty = parseFloat(byId("sDuty").value) || 0;
-      var gst = byId("includeGst").checked ? 1.03 : 1;
-
-      var base10g = ((gOz * inr) / TROY_OZ) * 10 * (1 + gDuty / 100);
-      var g24 = base10g * gst;
-      var g22 = base10g * 0.916 * gst;
-      var g18 = base10g * 0.75 * gst;
-
-      byId("g24_10g").textContent = fmt(g24);
-      byId("g24_1g").textContent = fmt(g24 / 10);
-      byId("g22_10g").textContent = fmt(g22);
-      byId("g22_1g").textContent = fmt(g22 / 10);
-      byId("g18_10g").textContent = fmt(g18);
-      byId("g18_1g").textContent = fmt(g18 / 10);
-
-      var baseKg = ((sOz * inr) / TROY_OZ) * 1000 * (1 + sDuty / 100);
-      var s999 = baseKg * gst;
-      var s925 = ((baseKg * 0.925) / 100) * gst;
-
-      byId("s999_kg").textContent = fmt(s999);
-      byId("s925_10g").textContent = fmt(s925);
-    }
-
-    function enterRates() {
-      var name = (byId("custName").value || "").trim();
-      var phone = (byId("custPhone").value || "").replace(/\D/g, "");
-
-      if (!name) {
-        alert(lang === "en" ? "Please enter your name" : "कृपया अपना नाम लिखें");
-        return;
-      }
-      if (phone.length !== 10) {
-        alert(lang === "en" ? "Please enter a valid 10-digit mobile number" : "कृपया सही 10 अंकों का मोबाइल नंबर डालें");
-        return;
-      }
-
-      calcRates();
-      byId("gateScreen").classList.add("hidden");
-      byId("ratesScreen").classList.remove("hidden");
-      window.scrollTo(0, 0);
-
-      try {
-        fetch(SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ name: name, phone: phone })
-        });
-      } catch (e) {}
-    }
-
-    function backToReg() {
-      byId("ratesScreen").classList.add("hidden");
-      byId("gateScreen").classList.remove("hidden");
-    }
-
-    function openPin() {
-      byId("pinBox").value = "";
-      byId("pinModal").classList.remove("hidden");
-    }
-
-    function closePin() {
-      byId("pinModal").classList.add("hidden");
-    }
-
-    function checkPin() {
-      var pin = (byId("pinBox").value || "").trim();
-      if (!pin) {
-        alert("Enter PIN");
-        return;
-      }
-
-      if (pin === "9927") {
-        closePin();
-        calcRates();
-        byId("gateScreen").classList.add("hidden");
-        byId("ratesScreen").classList.remove("hidden");
-        byId("adminBox").classList.remove("hidden");
-        loadCustomers();
-        return;
-      }
-
-      fetch(SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin))
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (d && d.status === "success" && d.valid) {
-            closePin();
-            calcRates();
-            byId("gateScreen").classList.add("hidden");
-            byId("ratesScreen").classList.remove("hidden");
-            byId("adminBox").classList.remove("hidden");
-            loadCustomers();
-          } else {
-            alert("Wrong PIN");
-          }
-        })
-        .catch(function () {
-          alert("Wrong PIN");
-        });
-    }
-
-    function lockAdmin() {
-      byId("adminBox").classList.add("hidden");
-    }
-
-    function loadCustomers() {
-      byId("custListBox").innerHTML = "Loading...";
-      fetch(SCRIPT_URL)
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          var list = (d && d.status === "success" && Array.isArray(d.customers)) ? d.customers : [];
-          byId("custTotalText").textContent = "Customers: " + list.length;
-          if (!list.length) {
-            byId("custListBox").innerHTML = "No customers";
-            return;
-          }
-          var out = "";
-          for (var i = 0; i < list.length; i++) {
-            var c = list[i];
-            var p = String(c.phone || "").replace(/\D/g, "");
-            var wa = p.length === 10 ? "91" + p : p;
-            out += "<div class='row'><div><strong>" + (c.name || "") + "</strong><br><span>" + (c.phone || "") + "</span></div>" +
-              "<a href='https://wa.me/" + wa + "' target='_blank' class='btn btn-green' style='text-decoration:none;'>WA</a></div>";
-          }
-          byId("custListBox").innerHTML = out;
-        })
-        .catch(function () {
-          byId("custListBox").innerHTML = "Failed to load";
-        });
-    }
-
-    function shareWa() {
-      var msg =
-        "*Hari \u0950 Jewellers*\n" +
-        "24K (10g): *" + byId("g24_10g").textContent + "*\n" +
-        "22K (10g): *" + byId("g22_10g").textContent + "*\n" +
-        "Silver 999 (1Kg): *" + byId("s999_kg").textContent + "*\n" +
-        "Vani Vihar, Adhoiwala, Dehradun";
-      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
-    }
-
-    applyLang();
-    calcRates();
-  </script>
-</body>
-</html>
+      var
