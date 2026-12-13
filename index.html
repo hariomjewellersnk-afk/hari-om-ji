@@ -1,4 +1,4 @@
-<!-- deploy v5 -->
+<!-- deploy v6 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hari Bullion" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" />
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -259,11 +260,11 @@
       <p style="font-size: 13px; color: #fef3c7; margin-bottom: 14px;">आज के लाइव सोने-चांदी के रेट देखने के लिए रजिस्टर करें</p>
       <div class="field-group">
         <label class="field-label" for="custName">आपका शुभ नाम (Full Name) *</label>
-        <input id="custName" type="text" placeholder="उदा. राहुल शर्मा" />
+        <input id="custName" type="text" autocomplete="name" placeholder="उदा. राहुल शर्मा" />
       </div>
       <div class="field-group">
         <label class="field-label" for="custPhone">मोबाइल नंबर (WhatsApp Number) *</label>
-        <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
+        <input id="custPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
       </div>
       <button type="button" id="regBtn" class="gold-btn submit-btn" onclick="hariomRegister()">
         लाइव रेट देखें (View Live Rates)
@@ -278,15 +279,15 @@
 
   <!-- PIN Modal -->
   <div id="pinModal" class="hidden">
-    <div class="gold-card pin-box">
+    <form class="gold-card pin-box" onsubmit="event.preventDefault(); hariomUnlockPin();">
       <h2 style="font-size: 17px; font-weight: 700; color: #fcd34d; margin-bottom: 6px;">Owner Admin PIN</h2>
       <p style="font-size: 12px; color: rgba(254, 243, 199, 0.75); margin-bottom: 12px;">रेट बदलने और ग्राहक लिस्ट देखने के लिए PIN डालें</p>
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="...." class="pin-input" />
+      <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" placeholder="...." class="pin-input" />
       <div class="btn-row">
         <button type="button" id="cancelPinBtn" class="cancel-btn" onclick="hariomClosePin()">रद्द करें</button>
-        <button type="button" id="unlockPinBtn" class="gold-btn unlock-btn" onclick="hariomUnlockPin()">Unlock</button>
+        <button type="submit" id="unlockPinBtn" class="gold-btn unlock-btn">Unlock</button>
       </div>
-    </div>
+    </form>
   </div>
 
   <!-- Main Header -->
@@ -630,4 +631,557 @@
         setText("tickerInr", "₹" + inr.toFixed(2));
 
         const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
-        const g24_10
+        const g24_10g = gBase10g * gstMult;
+        const g995_10g = gBase10g * 0.995 * gstMult;
+        const g22_10g = gBase10g * 0.916 * gstMult;
+        const g18_10g = gBase10g * 0.75 * gstMult;
+        const g14_10g = gBase10g * 0.585 * gstMult;
+
+        setText("g24_10g", formatINR(g24_10g));
+        setText("g24_1g", formatINR(g24_10g / 10));
+        setText("g995_10g_sub", formatINR(g995_10g));
+        setText("g22_10g", formatINR(g22_10g));
+        setText("g22_1g_sub", formatINR(g22_10g / 10));
+        setText("g18_10g", formatINR(g18_10g));
+        setText("g18_1g_sub", formatINR(g18_10g / 10));
+        setText("g14_10g", formatINR(g14_10g));
+        setText("g14_1g_sub", formatINR(g14_10g / 10));
+
+        const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
+        const s999_kg = sBaseKg * gstMult;
+        const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
+
+        setText("s999_kg", formatINR(s999_kg));
+        setText("s925_10g", formatINR(s925_10g));
+      } catch (e) {}
+    }
+
+    async function fetchLiveComex(manualClick) {
+      const statusEl = document.getElementById("liveStatus");
+      const btnEl = document.getElementById("liveBtn");
+      if (statusEl) statusEl.textContent = "Updating Live...";
+      if (btnEl) btnEl.textContent = "⏳...";
+      let updated = false;
+
+      try {
+        const fxRes = await fetch("https://open.er-api.com/v6/latest/USD");
+        const fxData = await fxRes.json();
+        if (fxData && fxData.rates && fxData.rates.INR) {
+          document.getElementById("usdinr").value = Number(fxData.rates.INR).toFixed(2);
+          updated = true;
+        }
+      } catch (e) {}
+
+      try {
+        const goldRes = await fetch("https://api.gold-api.com/price/XAU");
+        const goldData = await goldRes.json();
+        if (goldData && goldData.price) {
+          document.getElementById("comexGold").value = parseFloat(goldData.price).toFixed(2);
+          updated = true;
+        }
+      } catch (e) {}
+
+      try {
+        const silverRes = await fetch("https://api.gold-api.com/price/XAG");
+        const silverData = await silverRes.json();
+        if (silverData && silverData.price) {
+          document.getElementById("comexSilver").value = parseFloat(silverData.price).toFixed(2);
+          updated = true;
+        }
+      } catch (e) {}
+
+      hariomRefreshRates();
+      if (btnEl) btnEl.textContent = "📡 Live";
+
+      if (updated) {
+        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+        if (statusEl) statusEl.textContent = "Live (" + nowTime + ")";
+        if (manualClick) alert("✅ लाइव COMEX Gold, Silver और USD/INR रेट अपडेट हो गए हैं!");
+      } else {
+        if (statusEl) statusEl.textContent = "Saved Rates";
+        if (manualClick) alert("लाइव सर्वर व्यस्त है, वर्तमान रेट दिखाए जा रहे हैं।");
+      }
+    }
+
+    function saveCustomerToSheet(name, phone) {
+      if (!GOOGLE_SCRIPT_URL) return;
+      try {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            name: name,
+            phone: phone,
+            date: new Date().toLocaleString("hi-IN")
+          })
+        }).catch(function () {});
+      } catch (err) {}
+    }
+
+    function hariomRegister() {
+      const nameInput = document.getElementById("custName");
+      const phoneInput = document.getElementById("custPhone");
+      const name = (nameInput ? nameInput.value : "").trim();
+      let phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
+      if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
+      if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
+
+      if (!name) {
+        alert("कृपया अपना शुभ नाम लिखें");
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      if (phone.length !== 10) {
+        alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें");
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+
+      setStorage("hariom_cust_name", name);
+      setStorage("hariom_cust_phone", phone);
+      hideGate();
+      hariomRefreshRates();
+      saveCustomerToSheet(name, phone);
+    }
+
+    function toggleAdminPanel(show) {
+      const panel = document.getElementById("adminPanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden", !show);
+      document.body.classList.toggle("admin-unlocked", Boolean(show));
+      document.body.classList.toggle("admin-date-only", Boolean(show));
+      setTodayDate();
+      if (show) hariomSyncCustomers();
+    }
+
+    function hariomLockAdmin() {
+      toggleAdminPanel(false);
+    }
+
+    function hariomSetPin() {
+      const np = (document.getElementById("newPin").value || "").trim();
+      if (np.length !== 4) {
+        alert("कृपया 4 अंकों का नया PIN डालें");
+        return;
+      }
+      setStorage("hariom_local_pin", np);
+      document.getElementById("newPin").value = "";
+      alert("नया PIN save हो गया");
+    }
+
+    async function hariomUnlockPin() {
+      const pin = (document.getElementById("pinInput").value || "").trim();
+      const savedLocalPin = getStorage("hariom_local_pin") || "9927";
+
+      if (!pin) {
+        alert("कृपया PIN डालें");
+        return;
+      }
+      if (pin === savedLocalPin) {
+        hariomClosePin();
+        hideGate();
+        toggleAdminPanel(true);
+        return;
+      }
+      try {
+        const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.status === "success" && data.valid) {
+          hariomClosePin();
+          hideGate();
+          toggleAdminPanel(true);
+          return;
+        }
+      } catch (err) {}
+      alert("गलत PIN!");
+    }
+
+    function normalizeCustomerList(payload) {
+      const rawList = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload && payload.customers)
+        ? payload.customers
+        : Array.isArray(payload && payload.data)
+        ? payload.data
+        : Array.isArray(payload && payload.rows)
+        ? payload.rows
+        : null;
+
+      if (!rawList) return [];
+
+      return rawList
+        .filter(function (item) { return item && typeof item === "object"; })
+        .map(function (item) {
+          return {
+            name: item.name ?? item.Name ?? item.customerName ?? item["नाम"] ?? "",
+            phone: item.phone ?? item.Phone ?? item.mobile ?? item.Mobile ?? item["मोबाइल"] ?? "",
+            date: item.date ?? item.Date ?? item.timestamp ?? item.Timestamp ?? item["दिनांक"] ?? ""
+          };
+        })
+        .filter(function (c) {
+          return String(c.name).trim() || String(c.phone).trim();
+        });
+    }
+
+    function fillScheduleCustomerOptions() {
+      const select = document.getElementById("scheduleCustomer");
+      if (!select) return;
+      const current = select.value;
+      select.innerHTML = '<option value="">ग्राहक सूची से चुनें…</option>' + customersData.map(function (c, index) {
+        const name = escapeHtml(c.name || "ग्राहक");
+        const phone = String(c.phone || "").replace(/\D/g, "");
+        return '<option value="' + index + '">' + name + ' — ' + escapeHtml(phone) + '</option>';
+      }).join("");
+      if (current && customersData[Number(current)]) select.value = current;
+    }
+
+    function renderCustomers(list) {
+      const container = document.getElementById("customerList");
+      const countEl = document.getElementById("custCount");
+      customersData = Array.isArray(list) ? list : [];
+      if (countEl) countEl.textContent = String(customersData.length);
+      fillScheduleCustomerOptions();
+      if (!container) return;
+
+      if (!customersData.length) {
+        container.innerHTML = '<p style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">कोई ग्राहक नहीं मिला</p>';
+        return;
+      }
+
+      container.innerHTML = customersData.map(function (c) {
+        const cleanPhone = String(c.phone || "").replace(/\D/g, "");
+        const safeName = escapeHtml(c.name || "");
+        const safePhone = escapeHtml(cleanPhone || c.phone || "");
+        const safeDate = escapeHtml(c.date || "");
+        const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        const msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ जी");
+        return (
+          '<div class="cust-item">' +
+            '<div>' +
+              '<div style="font-weight:700; color: #fde68a;">' + safeName + '</div>' +
+              '<div style="color:#cbd5e1;">' + safePhone + (safeDate ? ' • ' + safeDate : '') + '</div>' +
+            '</div>' +
+            '<a href="https://wa.me/' + waPhone + '?text=' + msg + '" target="_blank" rel="noopener" ' +
+            'style="background:#059669;color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp</a>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    async function hariomSyncCustomers() {
+      const container = document.getElementById("customerList");
+      if (container) {
+        container.innerHTML = '<p style="color:#fde68a;text-align:center;padding:12px;">Sync हो रहा है...</p>';
+      }
+      try {
+        const sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
+        const res = await fetch(GOOGLE_SCRIPT_URL + sep + "_t=" + Date.now(), {
+          method: "GET",
+          redirect: "follow"
+        });
+        const data = await res.json();
+        renderCustomers(normalizeCustomerList(data));
+      } catch (err) {
+        if (container) {
+          container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
+        }
+      }
+    }
+
+    function hariomExportCsv() {
+      if (!customersData.length) {
+        alert("पहले Sync दबाएं");
+        return;
+      }
+      const rows = [["Date", "Name", "Phone"]].concat(
+        customersData.map(function (c) {
+          return [c.date || "", c.name || "", c.phone || ""];
+        })
+      );
+      const csv = rows.map(function (r) {
+        return r.map(function (v) {
+          return '"' + String(v).replace(/"/g, '""') + '"';
+        }).join(",");
+      }).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hari-om-customers.csv";
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function getRateWhatsAppMessage() {
+      const g24 = document.getElementById("g24_10g").textContent;
+      const g22 = document.getElementById("g22_10g").textContent;
+      const s999 = document.getElementById("s999_kg").textContent;
+      const gstLabel = document.getElementById("gstToggle").checked ? " (3% GST सहित)" : " (बिना GST)";
+      return "*Hari ॐ Jewellers* - आज के सराफा भाव" + gstLabel + "\n" +
+        "24K Gold (10g): *" + g24 + "*\n" +
+        "22K Gold (10g): *" + g22 + "*\n" +
+        "Silver 999 (1Kg): *" + s999 + "*\n" +
+        "Vani Vihar, Adhoiwala, Dehradun - Hari ॐ जी";
+    }
+
+    function hariomShareWhatsApp() {
+      window.open("https://wa.me/?text=" + encodeURIComponent(getRateWhatsAppMessage()), "_blank", "noopener");
+    }
+
+    function readWhatsAppSchedules() {
+      try {
+        const parsed = JSON.parse(getStorage("hoj_wa_schedules_v1") || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function writeWhatsAppSchedules(items) {
+      setStorage("hoj_wa_schedules_v1", JSON.stringify(items));
+      renderWhatsAppSchedules();
+    }
+
+    function localDateValue(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function setScheduleDefaultDateTime() {
+      const dateInput = document.getElementById("scheduleDate");
+      const timeInput = document.getElementById("scheduleTime");
+      if (!dateInput || !timeInput) return;
+      const soon = new Date(Date.now() + 10 * 60 * 1000);
+      dateInput.value = localDateValue(soon);
+      timeInput.value = String(soon.getHours()).padStart(2, "0") + ":" + String(soon.getMinutes()).padStart(2, "0");
+    }
+
+    function addWhatsAppSchedule() {
+      const phoneInput = document.getElementById("schedulePhone");
+      let phone = String(phoneInput.value || "").replace(/\D/g, "");
+      if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
+      if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
+      const dateValue = document.getElementById("scheduleDate").value;
+      const timeValue = document.getElementById("scheduleTime").value;
+      const message = document.getElementById("scheduleMessage").value.trim();
+
+      if (!/^\d{10}$/.test(phone)) {
+        alert("कृपया सही 10 अंकों का WhatsApp मोबाइल नंबर डालें।");
+        phoneInput.focus();
+        return;
+      }
+      if (!dateValue || !timeValue) {
+        alert("कृपया संदेश की तारीख और समय चुनें।");
+        return;
+      }
+      const parts = dateValue.split("-").map(Number);
+      const clock = timeValue.split(":").map(Number);
+      const due = new Date(parts[0], parts[1] - 1, parts[2], clock[0], clock[1], 0, 0);
+      if (!Number.isFinite(due.getTime()) || due.getFullYear() !== parts[0] || due.getMonth() !== parts[1] - 1 || due.getDate() !== parts[2]) {
+        alert("तारीख या समय सही नहीं है।");
+        return;
+      }
+      if (due.getTime() <= Date.now()) {
+        alert("कृपया भविष्य की तारीख और समय चुनें।");
+        return;
+      }
+      if (!message) {
+        alert("कृपया WhatsApp संदेश लिखें या आज के रेट जोड़ें।");
+        document.getElementById("scheduleMessage").focus();
+        return;
+      }
+      const items = readWhatsAppSchedules();
+      if (items.length >= 30) {
+        alert("एक साथ अधिकतम 30 संदेश तय किए जा सकते हैं। पहले कुछ पुराने संदेश हटाएँ।");
+        return;
+      }
+      items.push({
+        id: "wa_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
+        phone: phone,
+        message: message,
+        dueAt: due.getTime(),
+        status: "scheduled",
+        createdAt: Date.now()
+      });
+      writeWhatsAppSchedules(items);
+      document.getElementById("scheduleNotice").innerText = "✅ संदेश का समय तय हो गया: " + due.toLocaleString("hi-IN");
+      document.getElementById("scheduleMessage").value = "";
+      document.getElementById("scheduleCustomer").value = "";
+    }
+
+    function renderWhatsAppSchedules() {
+      const list = document.getElementById("scheduleList");
+      if (!list) return;
+      const items = readWhatsAppSchedules().sort(function (a, b) { return a.dueAt - b.dueAt; });
+      if (!items.length) {
+        list.innerHTML = '<p class="schedule-small">अभी कोई संदेश तय नहीं है।</p>';
+        return;
+      }
+      list.innerHTML = items.map(function (item) {
+        const dueText = new Date(item.dueAt).toLocaleString("hi-IN", { dateStyle: "medium", timeStyle: "short" });
+        const statusText = item.status === "due" ? "⏰ समय हो गया — WhatsApp खोलकर भेजें" :
+          item.status === "opened" ? "WhatsApp खुल चुका है — WhatsApp में भेजना अभी बाकी है" : "निर्धारित";
+        const action = item.status === "scheduled" ?
+          '<button type="button" class="schedule-delete" data-schedule-delete="' + escapeHtml(item.id) + '">रद्द करें</button>' :
+          item.status === "due" ?
+          '<button type="button" class="schedule-open" data-schedule-open="' + escapeHtml(item.id) + '">WhatsApp खोलें</button><button type="button" class="schedule-delete" data-schedule-delete="' + escapeHtml(item.id) + '">हटाएँ</button>' :
+          '<button type="button" class="schedule-delete" data-schedule-delete="' + escapeHtml(item.id) + '">हटाएँ</button>';
+        return '<div class="schedule-item">' +
+          '<p style="font-weight:700;color:#fff;font-size:12px;">' + escapeHtml(dueText) + ' • ' + escapeHtml(item.phone) + '</p>' +
+          '<p class="schedule-small">' + statusText + '</p>' +
+          '<p class="schedule-small">' + escapeHtml(item.message.slice(0, 150)) + (item.message.length > 150 ? "…" : "") + '</p>' +
+          '<div class="schedule-actions">' + action + '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function checkDueWhatsAppSchedules() {
+      const items = readWhatsAppSchedules();
+      let changed = false;
+      const now = Date.now();
+      items.forEach(function (item) {
+        if (item.status === "scheduled" && Number(item.dueAt) <= now) {
+          item.status = "due";
+          changed = true;
+          const notice = document.getElementById("scheduleNotice");
+          if (notice) notice.innerText = "⏰ आपका तय किया हुआ WhatsApp संदेश तैयार है। नीचे “WhatsApp खोलें” दबाएँ।";
+          if ("Notification" in window && Notification.permission === "granted") {
+            try { new Notification("Hari ॐ Jewellers", { body: "आपका तय WhatsApp संदेश तैयार है। वेबसाइट खोलकर WhatsApp खोलें।" }); } catch (e) {}
+          }
+        }
+      });
+      if (changed) writeWhatsAppSchedules(items);
+      else renderWhatsAppSchedules();
+    }
+
+    function handleWhatsAppScheduleListClick(event) {
+      const openButton = event.target.closest("[data-schedule-open]");
+      const deleteButton = event.target.closest("[data-schedule-delete]");
+      if (openButton) {
+        const id = openButton.getAttribute("data-schedule-open");
+        const items = readWhatsAppSchedules();
+        const item = items.find(function (entry) { return entry.id === id; });
+        if (!item) return;
+        const finalMessage = item.message.replace(/\{\{TODAY_RATES\}\}/g, getRateWhatsAppMessage());
+        const url = "https://wa.me/91" + item.phone + "?text=" + encodeURIComponent(finalMessage);
+        const newWindow = window.open(url, "_blank", "noopener");
+        if (!newWindow) window.location.href = url;
+        item.status = "opened";
+        item.openedAt = Date.now();
+        writeWhatsAppSchedules(items);
+        const notice = document.getElementById("scheduleNotice");
+        if (notice) notice.innerText = "WhatsApp खोला गया है। संदेश भेजने के लिए WhatsApp में हरा Send बटन दबाएँ।";
+        return;
+      }
+      if (deleteButton) {
+        const id = deleteButton.getAttribute("data-schedule-delete");
+        writeWhatsAppSchedules(readWhatsAppSchedules().filter(function (entry) { return entry.id !== id; }));
+      }
+    }
+
+    async function enableScheduleNotifications() {
+      if (!("Notification" in window)) {
+        alert("इस ब्राउज़र में सूचना सुविधा उपलब्ध नहीं है। वेबसाइट खुली रखने पर समय होने पर सूची में सूचना दिखेगी।");
+        return;
+      }
+      try {
+        const permission = await Notification.requestPermission();
+        document.getElementById("scheduleNotice").innerText = permission === "granted" ?
+          "✅ इस ब्राउज़र की सूचनाएँ चालू हो गईं। तय समय पर वेबसाइट खुली होनी चाहिए।" :
+          "सूचना की अनुमति नहीं मिली। वेबसाइट खुली रखने पर पेज में संदेश तैयार दिखेगा।";
+      } catch (e) {
+        document.getElementById("scheduleNotice").innerText = "सूचना चालू नहीं हो सकी; पेज में समय होने पर सूचना दिखेगी।";
+      }
+    }
+
+    function drawStoryContent(ctx, canvas) {
+      ctx.fillStyle = "#1a0b05";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 64px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Hari ॐ Jewellers", 540, 220);
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "34px sans-serif";
+      ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
+      ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
+      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
+
+      const link = document.createElement("a");
+      link.download = "hari-om-rates-story.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function hariomGenerateStory() {
+      const canvas = document.getElementById("storyCanvas");
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        drawStoryContent(ctx, canvas);
+        ctx.drawImage(img, 465, 325, 150, 150);
+      };
+      img.onerror = function () {
+        drawStoryContent(ctx, canvas);
+      };
+      img.src = LOGO_URL;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      });
+    }
+
+    document.getElementById("custPhone").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") hariomRegister();
+    });
+    document.getElementById("scheduleWhatsAppBtn").addEventListener("click", addWhatsAppSchedule);
+    document.getElementById("insertRateMessageBtn").addEventListener("click", function () {
+      const box = document.getElementById("scheduleMessage");
+      const marker = "{{TODAY_RATES}}";
+      if (!box.value.includes(marker)) box.value = box.value.trim() + (box.value.trim() ? "\n\n" : "") + marker;
+      document.getElementById("scheduleNotice").innerText = "समय होने पर WhatsApp खोलते समय उस समय के रेट संदेश में जुड़ेंगे।";
+    });
+    document.getElementById("enableScheduleNoticeBtn").addEventListener("click", enableScheduleNotifications);
+    document.getElementById("scheduleCustomer").addEventListener("change", function () {
+      const selected = customersData[Number(this.value)];
+      if (selected) document.getElementById("schedulePhone").value = String(selected.phone || "").replace(/\D/g, "");
+    });
+    document.getElementById("scheduleList").addEventListener("click", handleWhatsAppScheduleListClick);
+
+    setTodayDate();
+    loadSavedSettings();
+    hariomRefreshRates();
+    setScheduleDefaultDateTime();
+    fillScheduleCustomerOptions();
+    checkDueWhatsAppSchedules();
+    window.setInterval(checkDueWhatsAppSchedules, 10000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) checkDueWhatsAppSchedules();
+    });
+    window.addEventListener("pageshow", checkDueWhatsAppSchedules);
+
+    if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
+      hideGate();
+    } else {
+      showGate();
+    }
+    fetchLiveComex(false);
+  </script>
+</body>
+</html>
