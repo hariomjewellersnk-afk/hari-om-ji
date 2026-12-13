@@ -699,4 +699,277 @@
       const inr = parseFloat(document.getElementById("usdInr").value) || 0;
       const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
       const sDutyPct = parseFloat(document.getElementById("silverDutyPct").value) || 0;
-      const gPrem = parseFloat(document.getElementById("goldPrem").value)
+      const gPrem = parseFloat(document.getElementById("goldPrem").value) || 0;
+      const sPrem = parseFloat(document.getElementById("silverPrem").value) || 0;
+      const gstMult = document.getElementById("gstToggle").checked ? 1.03 : 1;
+
+      document.getElementById("tickerGold").textContent = "$" + goldOz.toFixed(2);
+      document.getElementById("tickerSilver").textContent = "$" + silverOz.toFixed(2);
+      document.getElementById("tickerInr").textContent = "₹" + inr.toFixed(2);
+
+      const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
+      const g24_10g = gBase10g * gstMult;
+      const g995_10g = gBase10g * 0.995 * gstMult;
+      const g22_10g = gBase10g * 0.916 * gstMult;
+      const g18_10g = gBase10g * 0.75 * gstMult;
+      const g14_10g = gBase10g * 0.585 * gstMult;
+
+      document.getElementById("g24_10g").textContent = formatINR(g24_10g);
+      document.getElementById("g24_1g").textContent = formatINR(g24_10g / 10);
+      document.getElementById("g995_10g_sub").textContent = formatINR(g995_10g);
+      document.getElementById("g22_10g").textContent = formatINR(g22_10g);
+      document.getElementById("g22_1g").textContent = formatINR(g22_10g / 10);
+      document.getElementById("g18_10g").textContent = formatINR(g18_10g);
+      document.getElementById("g18_1g").textContent = formatINR(g18_10g / 10);
+      document.getElementById("g14_10g").textContent = formatINR(g14_10g);
+      document.getElementById("g14_1g").textContent = formatINR(g14_10g / 10);
+
+      const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
+      const s999_kg = sBaseKg * gstMult;
+      const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
+
+      document.getElementById("s999_kg").textContent = formatINR(s999_kg);
+      document.getElementById("s925_10g").textContent = formatINR(s925_10g);
+    }
+
+    function saveCustomerToSheet(name, phone) {
+      if (!GOOGLE_SCRIPT_URL) return;
+      try {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: name, phone: phone })
+        }).catch(function () {});
+      } catch (err) {}
+    }
+
+    function hariomRegister() {
+      const nameInput = document.getElementById("custName");
+      const phoneInput = document.getElementById("custPhone");
+      const name = (nameInput ? nameInput.value : "").trim();
+      const phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
+
+      if (!name) {
+        alert(t("alertName"));
+        if (nameInput) nameInput.focus();
+        return;
+      }
+      if (phone.length !== 10) {
+        alert(t("alertPhone"));
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+
+      isAdminUnlocked = false;
+      setStorage("hariom_cust_name", name);
+      setStorage("hariom_cust_phone", phone);
+      applyRoleVisibility();
+      toggleAdminPanel(false);
+      hariomRefreshRates();
+      hideGate();
+      showFloatingCreditFor1Sec();
+      saveCustomerToSheet(name, phone);
+    }
+
+    function toggleAdminPanel(show) {
+      const panel = document.getElementById("adminPanel");
+      if (!panel) return;
+      panel.classList.toggle("hidden", !show);
+    }
+
+    function hariomLockAdmin() {
+      isAdminUnlocked = false;
+      applyRoleVisibility();
+      toggleAdminPanel(false);
+    }
+
+    function hariomSetPin() {
+      const np = (document.getElementById("newPin").value || "").trim();
+      if (np.length !== 4) {
+        alert(t("alertPinLength"));
+        return;
+      }
+      setStorage("hariom_local_pin", np);
+      document.getElementById("newPin").value = "";
+      alert(t("alertPinSaved"));
+    }
+
+    function grantAdminAccess() {
+      isAdminUnlocked = true;
+      applyRoleVisibility();
+      hariomClosePin();
+      hideGate();
+      toggleAdminPanel(true);
+      hariomSyncCustomers();
+    }
+
+    async function hariomUnlockPin() {
+      const pin = (document.getElementById("pinInput").value || "").trim();
+      const savedLocalPin = getStorage("hariom_local_pin") || "9927";
+      if (!pin) {
+        alert(t("alertEnterPin"));
+        return;
+      }
+
+      if (pin === savedLocalPin) {
+        grantAdminAccess();
+        return;
+      }
+
+      try {
+        const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.status === "success" && data.valid) {
+          grantAdminAccess();
+          return;
+        }
+      } catch (err) {}
+
+      alert(t("alertWrongPin"));
+    }
+
+    function renderCustomers(list) {
+      const container = document.getElementById("customerList");
+      const countEl = document.getElementById("custCount");
+      customersData = Array.isArray(list) ? list : [];
+      if (countEl) countEl.textContent = String(customersData.length);
+
+      if (!container) return;
+      if (!customersData.length) {
+        container.innerHTML = '<p style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">' + escapeHtml(t("noCustFound")) + '</p>';
+        return;
+      }
+
+      container.innerHTML = customersData.map(function (c) {
+        const safeName = escapeHtml(c.name || "");
+        const safePhone = escapeHtml(c.phone || "");
+        const safeDate = escapeHtml(c.date || "");
+        const waPhone = (c.phone || "").length === 10 ? "91" + c.phone : c.phone;
+        const msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ जी");
+        return (
+          '<div class="cust-item">' +
+            '<div>' +
+              '<div style="font-weight:700;color:#fde68a;">' + safeName + '</div>' +
+              '<div style="color:#cbd5e1;">' + safePhone + (safeDate ? ' • ' + safeDate : '') + '</div>' +
+            '</div>' +
+            '<a href="https://wa.me/' + waPhone + '?text=' + msg + '" target="_blank" rel="noopener" ' +
+               'style="background:#059669;color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp</a>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    async function hariomSyncCustomers() {
+      const container = document.getElementById("customerList");
+      if (container) {
+        container.innerHTML = '<p style="color:#fde68a;text-align:center;padding:12px;">' + escapeHtml(t("syncingText")) + '</p>';
+      }
+      try {
+        const res = await fetch(GOOGLE_SCRIPT_URL);
+        const data = await res.json();
+        if (data && data.status === "success") {
+          renderCustomers(data.customers || []);
+        } else {
+          renderCustomers([]);
+        }
+      } catch (err) {
+        if (container) {
+          container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">' + escapeHtml(t("syncFailed")) + '</p>';
+        }
+      }
+    }
+
+    function hariomExportCsv() {
+      if (!customersData.length) {
+        alert(t("alertSyncFirst"));
+        return;
+      }
+      const rows = [["Date", "Name", "Phone"]].concat(
+        customersData.map(function (c) {
+          return [c.date || "", c.name || "", c.phone || ""];
+        })
+      );
+      const csv = rows.map(function (r) {
+        return r.map(function (v) {
+          return '"' + String(v).replace(/"/g, '""') + '"';
+        }).join(",");
+      }).join("\n");
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hari-om-customers.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function hariomShareWhatsApp() {
+      const g24 = document.getElementById("g24_10g").textContent;
+      const g22 = document.getElementById("g22_10g").textContent;
+      const s999 = document.getElementById("s999_kg").textContent;
+      const gstLabel = document.getElementById("gstToggle").checked ? t("gstIncluded") : t("gstExcluded");
+      const text =
+        "*Hari ॐ Jewellers* - " + (currentLang === "en" ? "Today's Bullion Rates " : "आज के सराफा भाव ") + gstLabel + "\n" +
+        "24K Gold (10g): *" + g24 + "*\n" +
+        "22K Gold (10g): *" + g22 + "*\n" +
+        "Silver 999 (1Kg): *" + s999 + "*\n" +
+        "Vani Vihar, Adhoiwala, Dehradun — Hari ॐ जी";
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    }
+
+    function hariomGenerateStory() {
+      const canvas = document.getElementById("storyCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#1a0b05";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "#d4af37";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 64px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Hari ॐ Jewellers", 540, 220);
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "34px sans-serif";
+      ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 46px sans-serif";
+      ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
+      ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
+      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
+
+      const link = document.createElement("a");
+      link.download = "hari-om-rates-story.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("custPhone").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") hariomRegister();
+    });
+    document.getElementById("pinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") hariomUnlockPin();
+    });
+
+    const savedLang = getStorage("hariom_lang");
+    if (savedLang === "en" || savedLang === "hi") {
+      currentLang = savedLang;
+    }
+
+    applyLanguage();
+    applyRoleVisibility();
+    hariomRefreshRates();
+    if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
+      hideGate();
+      showFloatingCreditFor1Sec();
+    }
+  </script>
+</body>
+</html>
