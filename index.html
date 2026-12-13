@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Hari ॐ Jewellers - Live Bullion</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Hari ॐ Bullion" />
   <link rel="apple-touch-icon" href="https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers" />
@@ -407,8 +408,34 @@
         });
       }
 
+      function setTodayDate() {
+        const el = document.getElementById("todayDate");
+        if (!el) return;
+        const now = new Date();
+        el.textContent = now.toLocaleDateString("hi-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          weekday: "short"
+        });
+      }
+
       function calculateRates() {
         const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
         const silverOz = parseFloat(document.getElementById("comexSilver").value) || 0;
         const inr = parseFloat(document.getElementById("usdInr").value) || 0;
-        const gDutyPct = parseFloat(document.getElementById("goldDutyPct
+        const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
+        const sDutyPct = parseFloat(document.getElementById("silverDutyPct").value) || 0;
+        const gPrem = parseFloat(document.getElementById("goldPrem").value) || 0;
+        const sPrem = parseFloat(document.getElementById("silverPrem").value) || 0;
+        const gstMult = document.getElementById("gstToggle").checked ? 1.03 : 1;
+
+        document.getElementById("tickerGold").textContent = "$" + goldOz.toFixed(2);
+        document.getElementById("tickerSilver").textContent = "$" + silverOz.toFixed(2);
+        document.getElementById("tickerInr").textContent = "₹" + inr.toFixed(2);
+
+        const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
+        const g24_10g = gBase10g * gstMult;
+        const g995_10g = gBase10g * 0.995 * gstMult;
+        const g22_10g = gBase10g * 0.916 * gstMult;
+        const g18_10
