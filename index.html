@@ -144,12 +144,12 @@
         <input id="custPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर" />
       </div>
 
-      <button type="button" id="regBtn" class="gold-btn submit-btn">
+      <button type="button" id="regBtn" class="gold-btn submit-btn" onclick="window.hariomRegister()">
         लाइव रेट देखें (View Live Rates)
       </button>
 
       <div class="owner-link-wrap">
-        <button type="button" id="ownerGateBtn" class="owner-link-btn">
+        <button type="button" id="ownerGateBtn" class="owner-link-btn" onclick="window.hariomOpenPin()">
           Owner Login (सिर्फ दुकान मालिक के लिए)
         </button>
       </div>
@@ -163,8 +163,8 @@
       <p style="font-size: 12px; color: rgba(254, 243, 199, 0.75); margin-bottom: 12px;">रेट बदलने और ग्राहक लिस्ट देखने के लिए PIN डालें</p>
       <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="pin-input" />
       <div class="btn-row">
-        <button type="button" id="cancelPinBtn" class="cancel-btn">रद्द करें</button>
-        <button type="button" id="unlockPinBtn" class="gold-btn unlock-btn">Unlock</button>
+        <button type="button" id="cancelPinBtn" class="cancel-btn" onclick="window.hariomClosePin()">रद्द करें</button>
+        <button type="button" id="unlockPinBtn" class="gold-btn unlock-btn" onclick="window.hariomUnlockPin()">Unlock</button>
       </div>
     </div>
   </div>
@@ -181,7 +181,7 @@
       </div>
       <div class="header-actions">
         <button type="button" id="liveBtn" class="mini-btn live-btn">📡 Live</button>
-        <button type="button" id="lockBtn" class="mini-btn admin-btn">🔒 Admin</button>
+        <button type="button" id="lockBtn" class="mini-btn admin-btn" onclick="window.hariomOpenPin()">🔒 Admin</button>
       </div>
     </div>
   </header>
@@ -355,9 +355,7 @@
   <script>
     (function () {
       const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
-      const LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
       const TROY_OZ = 31.1035;
-      let isAdmin = false;
       let customersData = [];
 
       function setStorage(key, val) {
@@ -438,4 +436,266 @@
         const g24_10g = gBase10g * gstMult;
         const g995_10g = gBase10g * 0.995 * gstMult;
         const g22_10g = gBase10g * 0.916 * gstMult;
-        const g18_10
+        const g18_10g = gBase10g * 0.75 * gstMult;
+        const g14_10g = gBase10g * 0.585 * gstMult;
+
+        document.getElementById("g24_10g").textContent = formatINR(g24_10g);
+        document.getElementById("g24_1g").textContent = formatINR(g24_10g / 10);
+        document.getElementById("g995_10g_sub").textContent = formatINR(g995_10g);
+        document.getElementById("g22_10g").textContent = formatINR(g22_10g);
+        document.getElementById("g22_1g").textContent = formatINR(g22_10g / 10);
+        document.getElementById("g18_10g").textContent = formatINR(g18_10g);
+        document.getElementById("g18_1g").textContent = formatINR(g18_10g / 10);
+        document.getElementById("g14_10g").textContent = formatINR(g14_10g);
+        document.getElementById("g14_1g").textContent = formatINR(g14_10g / 10);
+
+        const sBaseKg = ((silverOz * inr) / TROY_OZ) * 1000 * (1 + sDutyPct / 100) + sPrem;
+        const s999_kg = sBaseKg * gstMult;
+        const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
+
+        document.getElementById("s999_kg").textContent = formatINR(s999_kg);
+        document.getElementById("s925_10g").textContent = formatINR(s925_10g);
+      }
+
+      function saveCustomerToSheet(name, phone) {
+        if (!GOOGLE_SCRIPT_URL) return;
+        try {
+          fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ name: name, phone: phone })
+          }).catch(function () {});
+        } catch (err) {}
+      }
+
+      function handleRegister() {
+        const nameInput = document.getElementById("custName");
+        const phoneInput = document.getElementById("custPhone");
+        const name = (nameInput.value || "").trim();
+        const phone = (phoneInput.value || "").replace(/\D/g, "");
+
+        if (!name) {
+          alert("कृपया अपना शुभ नाम लिखें");
+          nameInput.focus();
+          return;
+        }
+        if (phone.length !== 10) {
+          alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें");
+          phoneInput.focus();
+          return;
+        }
+
+        setStorage("hariom_cust_name", name);
+        setStorage("hariom_cust_phone", phone);
+        hideGate();
+        calculateRates();
+        saveCustomerToSheet(name, phone);
+      }
+
+      function toggleAdminPanel(show) {
+        const panel = document.getElementById("adminPanel");
+        if (!panel) return;
+        panel.classList.toggle("hidden", !show);
+      }
+
+      async function verifyPinAndOpen() {
+        const pin = (document.getElementById("pinInput").value || "").trim();
+        const savedLocalPin = getStorage("hariom_local_pin") || "9927";
+        if (!pin) {
+          alert("कृपया PIN डालें");
+          return;
+        }
+
+        if (pin === savedLocalPin) {
+          hidePinModal();
+          hideGate();
+          toggleAdminPanel(true);
+          syncCustomers();
+          return;
+        }
+
+        try {
+          const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && data.status === "success" && data.valid) {
+            hidePinModal();
+            hideGate();
+            toggleAdminPanel(true);
+            syncCustomers();
+            return;
+          }
+        } catch (err) {}
+
+        alert("गलत PIN!");
+      }
+
+      function renderCustomers(list) {
+        const container = document.getElementById("customerList");
+        const countEl = document.getElementById("custCount");
+        customersData = Array.isArray(list) ? list : [];
+        if (countEl) countEl.textContent = String(customersData.length);
+
+        if (!container) return;
+        if (!customersData.length) {
+          container.innerHTML = '<p style="color: rgba(253,230,138,0.55); text-align: center; padding: 12px;">कोई ग्राहक नहीं मिला</p>';
+          return;
+        }
+
+        container.innerHTML = customersData.map(function (c) {
+          const safeName = escapeHtml(c.name || "");
+          const safePhone = escapeHtml(c.phone || "");
+          const safeDate = escapeHtml(c.date || "");
+          const waPhone = (c.phone || "").length === 10 ? "91" + c.phone : c.phone;
+          const msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ Jewellers");
+          return (
+            '<div class="cust-item">' +
+              '<div>' +
+                '<div style="font-weight:700;color:#fde68a;">' + safeName + '</div>' +
+                '<div style="color:#cbd5e1;">' + safePhone + (safeDate ? ' • ' + safeDate : '') + '</div>' +
+              '</div>' +
+              '<a href="https://wa.me/' + waPhone + '?text=' + msg + '" target="_blank" rel="noopener" ' +
+                 'style="background:#059669;color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp</a>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      async function syncCustomers() {
+        const container = document.getElementById("customerList");
+        if (container) {
+          container.innerHTML = '<p style="color:#fde68a;text-align:center;padding:12px;">Sync हो रहा है...</p>';
+        }
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL);
+          const data = await res.json();
+          if (data && data.status === "success") {
+            renderCustomers(data.customers || []);
+          } else {
+            renderCustomers([]);
+          }
+        } catch (err) {
+          if (container) {
+            container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
+          }
+        }
+      }
+
+      function exportCsv() {
+        if (!customersData.length) {
+          alert("पहले Sync दबाएं");
+          return;
+        }
+        const rows = [["Date", "Name", "Phone"]].concat(
+          customersData.map(function (c) {
+            return [c.date || "", c.name || "", c.phone || ""];
+          })
+        );
+        const csv = rows.map(function (r) {
+          return r.map(function (v) {
+            return '"' + String(v).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\n");
+
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "hari-om-customers.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function shareOnWhatsApp() {
+        const g24 = document.getElementById("g24_10g").textContent;
+        const g22 = document.getElementById("g22_10g").textContent;
+        const s999 = document.getElementById("s999_kg").textContent;
+        const gstLabel = document.getElementById("gstToggle").checked ? "(3% GST सहित)" : "(बिना GST)";
+        const text =
+          "*Hari ॐ Jewellers* - आज के सराफा भाव " + gstLabel + "\n" +
+          "24K Gold (10g): *" + g24 + "*\n" +
+          "22K Gold (10g): *" + g22 + "*\n" +
+          "Silver 999 (1Kg): *" + s999 + "*\n" +
+          "Vani Vihar, Adhoiwala, Dehradun";
+        window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+      }
+
+      function generateStoryImage() {
+        const canvas = document.getElementById("storyCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#1a0b05";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 8;
+        ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+
+        ctx.fillStyle = "#f9e29c";
+        ctx.font = "bold 64px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Hari ॐ Jewellers", 540, 220);
+
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "34px sans-serif";
+        ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 46px sans-serif";
+        ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
+        ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
+        ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
+
+        const link = document.createElement("a");
+        link.download = "hari-om-rates-story.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      }
+
+      window.hariomRegister = handleRegister;
+      window.hariomOpenPin = showPinModal;
+      window.hariomClosePin = hidePinModal;
+      window.hariomUnlockPin = verifyPinAndOpen;
+
+      document.getElementById("custPhone").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") handleRegister();
+      });
+      document.getElementById("pinInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") verifyPinAndOpen();
+      });
+      document.getElementById("lockPanelBtn").addEventListener("click", function () {
+        toggleAdminPanel(false);
+      });
+      document.getElementById("gstToggle").addEventListener("change", calculateRates);
+      document.getElementById("liveBtn").addEventListener("click", calculateRates);
+      document.getElementById("refreshAdminBtn").addEventListener("click", calculateRates);
+      document.getElementById("syncBtn").addEventListener("click", syncCustomers);
+      document.getElementById("csvBtn").addEventListener("click", exportCsv);
+      document.getElementById("waShareBtn").addEventListener("click", shareOnWhatsApp);
+      document.getElementById("storyBtn").addEventListener("click", generateStoryImage);
+
+      ["comexGold", "comexSilver", "usdInr", "goldDutyPct", "silverDutyPct", "goldPrem", "silverPrem"].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", calculateRates);
+      });
+
+      document.getElementById("setPinBtn").addEventListener("click", function () {
+        const np = (document.getElementById("newPin").value || "").trim();
+        if (np.length !== 4) {
+          alert("कृपया 4 अंकों का नया PIN डालें");
+          return;
+        }
+        setStorage("hariom_local_pin", np);
+        document.getElementById("newPin").value = "";
+        alert("नया PIN save हो गया");
+      });
+
+      setTodayDate();
+      calculateRates();
+      if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
+        hideGate();
+      }
+    })();
+  </script>
+</body>
+</html>
