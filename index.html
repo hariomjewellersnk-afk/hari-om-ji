@@ -229,27 +229,29 @@ Owner Login (सिर्फ दुकान मालिक के लिए)
 </div>
 </div>
 <div class="header-actions">
-<button type="button" id="liveBtn" class="mini-btn live-btn" onclick="hariomRefreshRates()">📡 Live</button>
+<button type="button" id="liveBtn" class="mini-btn live-btn admin-only hidden" onclick="hariomRefreshRates()">📡 Live</button>
 <button type="button" id="lockBtn" class="mini-btn admin-btn" onclick="hariomOpenPin()">🔒 Admin</button>
 </div>
 </div>
 </header>
 
 <main>
-<!-- Date & GST Toggle Banner -->
+<!-- Date Banner (Customer sees Date only; Admin sees extra status + GST toggle) -->
 <div class="gold-card banner-row">
 <div>
-<p style="font-size: 11px; color: rgba(252, 211, 77, 0.85);">आज की तारीख • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></p>
+<p style="font-size: 11px; color: rgba(252, 211, 77, 0.85);">
+आज की तारीख<span class="admin-only hidden"> • <span id="liveStatus" style="color: #34d399; font-weight: 600;">Auto Live Ready</span></span>
+</p>
 <p id="todayDate" style="font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px;"></p>
 </div>
-<label class="gst-box">
+<label class="gst-box admin-only hidden">
 <input type="checkbox" id="gstToggle" checked onchange="hariomRefreshRates()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
 <span style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
 </label>
 </div>
 
-<!-- Live Market Ticker Bar -->
-<div class="gold-card ticker-row">
+<!-- Live Market Ticker Bar (Admin Only) -->
+<div id="marketTicker" class="gold-card ticker-row admin-only hidden">
 <div class="ticker-col">
 <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">GOLD COMEX</p>
 <p id="tickerGold" style="font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px;">$3655.05</p>
@@ -406,6 +408,7 @@ const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTM
 const TROY_OZ = 31.1035;
 let customersData = [];
 let splashTimer = null;
+let isAdminUnlocked = false;
 
 function setStorage(key, val) {
 try { localStorage.setItem(key, val); } catch (e) {}
@@ -413,6 +416,13 @@ try { localStorage.setItem(key, val); } catch (e) {}
 
 function getStorage(key) {
 try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+
+function applyRoleVisibility() {
+const adminOnlyEls = document.querySelectorAll(".admin-only");
+adminOnlyEls.forEach(function (el) {
+el.classList.toggle("hidden", !isAdminUnlocked);
+});
 }
 
 function hideGate() {
@@ -568,8 +578,11 @@ if (phoneInput) phoneInput.focus();
 return;
 }
 
+isAdminUnlocked = false;
 setStorage("hariom_cust_name", name);
 setStorage("hariom_cust_phone", phone);
+applyRoleVisibility();
+toggleAdminPanel(false);
 hariomRefreshRates();
 hideGate();
 showFloatingCreditFor1Sec();
@@ -583,6 +596,8 @@ panel.classList.toggle("hidden", !show);
 }
 
 function hariomLockAdmin() {
+isAdminUnlocked = false;
+applyRoleVisibility();
 toggleAdminPanel(false);
 }
 
@@ -597,6 +612,15 @@ document.getElementById("newPin").value = "";
 alert("नया PIN save हो गया");
 }
 
+function grantAdminAccess() {
+isAdminUnlocked = true;
+applyRoleVisibility();
+hariomClosePin();
+hideGate();
+toggleAdminPanel(true);
+hariomSyncCustomers();
+}
+
 async function hariomUnlockPin() {
 const pin = (document.getElementById("pinInput").value || "").trim();
 const savedLocalPin = getStorage("hariom_local_pin") || "9927";
@@ -606,10 +630,7 @@ return;
 }
 
 if (pin === savedLocalPin) {
-hariomClosePin();
-hideGate();
-toggleAdminPanel(true);
-hariomSyncCustomers();
+grantAdminAccess();
 return;
 }
 
@@ -618,10 +639,7 @@ const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pi
 const res = await fetch(url);
 const data = await res.json();
 if (data && data.status === "success" && data.valid) {
-hariomClosePin();
-hideGate();
-toggleAdminPanel(true);
-hariomSyncCustomers();
+grantAdminAccess();
 return;
 }
 } catch (err) {}
@@ -758,6 +776,7 @@ if (e.key === "Enter") hariomUnlockPin();
 });
 
 setTodayDate();
+applyRoleVisibility();
 hariomRefreshRates();
 if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
 hideGate();
