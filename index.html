@@ -1,4 +1,4 @@
-<!-- deploy v2 -->
+<!-- deploy v3 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -67,12 +67,10 @@
       text-align: center;
       background: radial-gradient(circle at top, #2d1408 0%, #1a0b05 75%);
       opacity: 1;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-      pointer-events: all;
+      transition: opacity 0.25s ease;
     }
     #splash-screen.hide {
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
     }
     .splash-floating-text {
@@ -86,7 +84,7 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 12px 28px rgba(245, 197, 66, 0.35));
-      animation: floatSplash 0.9s ease-in-out forwards;
+      animation: floatSplash 0.85s ease-in-out forwards;
     }
     @keyframes floatSplash {
       0% { transform: translateY(18px) scale(0.82); opacity: 0.2; }
@@ -232,6 +230,25 @@
   <div id="splash-screen" aria-hidden="true">
     <div class="splash-floating-text">By NEELKAMAL UNIYAL</div>
   </div>
+
+  <script>
+    (function () {
+      function killSplash() {
+        var el = document.getElementById("splash-screen");
+        if (!el) return;
+        el.classList.add("hide");
+        el.style.display = "none";
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }
+      setTimeout(killSplash, 950);
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(killSplash, 950);
+      });
+      window.addEventListener("load", function () {
+        setTimeout(killSplash, 950);
+      });
+    })();
+  </script>
 
   <!-- Mandatory Customer Registration Gate -->
   <div id="regGate">
@@ -491,22 +508,6 @@
     const LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
     const TROY_OZ = 31.1035;
     let customersData = [];
-
-    function dismissSplashNow() {
-      try {
-        const splash = document.getElementById("splash-screen");
-        if (!splash) return;
-        splash.classList.add("hide");
-        setTimeout(function () {
-          try { splash.remove(); } catch (e) {}
-        }, 320);
-      } catch (e) {}
-    }
-
-    setTimeout(dismissSplashNow, 950);
-    window.addEventListener("load", function () {
-      setTimeout(dismissSplashNow, 950);
-    });
 
     function setStorage(key, val) {
       try { localStorage.setItem(key, val); } catch (e) {}
