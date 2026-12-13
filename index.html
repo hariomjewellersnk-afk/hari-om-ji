@@ -369,14 +369,17 @@
       const gate = document.getElementById("regGate");
       if (gate) {
         gate.classList.add("hidden");
-        gate.style.display = "none";
+        gate.style.cssText = "display: none !important; visibility: hidden !important;";
       }
     }
 
     function hariomOpenPin() {
       const modal = document.getElementById("pinModal");
       const input = document.getElementById("pinInput");
-      if (modal) modal.classList.remove("hidden");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+      }
       if (input) {
         input.value = "";
         input.focus();
@@ -386,7 +389,10 @@
     function hariomClosePin() {
       const modal = document.getElementById("pinModal");
       const input = document.getElementById("pinInput");
-      if (modal) modal.classList.add("hidden");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.style.display = "none";
+      }
       if (input) input.value = "";
     }
 
@@ -472,17 +478,17 @@
     function hariomRegister() {
       const nameInput = document.getElementById("custName");
       const phoneInput = document.getElementById("custPhone");
-      const name = (nameInput.value || "").trim();
-      const phone = (phoneInput.value || "").replace(/\D/g, "");
+      const name = (nameInput ? nameInput.value : "").trim();
+      const phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
 
       if (!name) {
         alert("कृपया अपना शुभ नाम लिखें");
-        nameInput.focus();
+        if (nameInput) nameInput.focus();
         return;
       }
       if (phone.length !== 10) {
         alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें");
-        phoneInput.focus();
+        if (phoneInput) phoneInput.focus();
         return;
       }
 
