@@ -1,4 +1,4 @@
-<!-- deploy v10 -->
+<!-- deploy v11 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -353,6 +353,15 @@
         <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
       </div>
 
+      <!-- Quick Target 24K Rate Calibrator -->
+      <div class="field-group" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; border: 1px solid rgba(245,158,11,0.25);">
+        <label class="field-label" for="target24kInput">🎯 Target 24K Rate (₹/10g) — Sab kuch laga ke</label>
+        <div class="btn-row">
+          <input id="target24kInput" type="number" value="129950" placeholder="उदा. 129950" />
+          <button type="button" id="applyTarget24kBtn" class="gold-btn" onclick="hariomCalibrate24k()" style="padding: 0 14px; border-radius: 10px; white-space: nowrap;">Apply</button>
+        </div>
+      </div>
+
       <div class="banner-row" style="background: rgba(0,0,0,0.35); padding: 10px; border-radius: 12px; margin-bottom: 12px;">
         <span style="font-size: 12px; color: #a7f3d0;">🔄 लाइव COMEX & USD/INR अपडेट करें</span>
         <button type="button" id="refreshAdminBtn" class="mini-btn" onclick="fetchLiveComex(true)" style="background: #059669; color: #fff; border: none;">Refresh Live</button>
@@ -380,11 +389,11 @@
         </div>
         <div class="field-group">
           <label class="field-label">Extra Gold Prem (₹/10g)</label>
-          <input id="goldPrem" type="number" value="0" oninput="hariomRefreshRates()" />
+          <input id="goldPrem" type="number" step="0.01" value="0" oninput="hariomRefreshRates()" />
         </div>
         <div class="field-group">
           <label class="field-label">Extra Silver Prem (₹/Kg)</label>
-          <input id="silverPrem" type="number" value="0" oninput="hariomRefreshRates()" />
+          <input id="silverPrem" type="number" step="0.01" value="0" oninput="hariomRefreshRates()" />
         </div>
         <div class="field-group">
           <label class="field-label">नया PIN बदलें</label>
@@ -611,6 +620,31 @@
       } catch (e) {}
     }
 
+    function applyGoldTargetIfNeeded(targetFinalRate) {
+      const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
+      const inr = parseFloat(document.getElementById("usdinr").value) || 0;
+      const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
+      const gstChecked = document.getElementById("gstToggle").checked;
+      const gstMult = gstChecked ? 1.03 : 1;
+      const rawBase = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100);
+      const neededBase = targetFinalRate / gstMult;
+      const newPrem = Math.round((neededBase - rawBase) * 100) / 100;
+      document.getElementById("goldPrem").value = newPrem;
+      setStorage("hoj_gprem_v3", newPrem);
+      setStorage("hoj_v11_calibrated", "1");
+      hariomRefreshRates();
+    }
+
+    function hariomCalibrate24k() {
+      const targetVal = parseFloat(document.getElementById("target24kInput").value);
+      if (!targetVal || targetVal <= 0) {
+        alert("कृपया सही Target 24K Rate डालें");
+        return;
+      }
+      document.getElementById("gstToggle").checked = true;
+      applyGoldTargetIfNeeded(targetVal);
+    }
+
     function hariomRefreshRates() {
       try {
         const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
@@ -701,7 +735,12 @@
         }
       } catch (e) {}
 
-      hariomRefreshRates();
+      if (!getStorage("hoj_v11_calibrated")) {
+        document.getElementById("gstToggle").checked = true;
+        applyGoldTargetIfNeeded(129950);
+      } else {
+        hariomRefreshRates();
+      }
       if (btnEl) btnEl.textContent = "📡 Live";
 
       if (updated) {
@@ -1182,7 +1221,12 @@
 
     setTodayDate();
     loadSavedSettings();
-    hariomRefreshRates();
+    if (!getStorage("hoj_v11_calibrated")) {
+      document.getElementById("gstToggle").checked = true;
+      applyGoldTargetIfNeeded(129950);
+    } else {
+      hariomRefreshRates();
+    }
     setScheduleDefaultDateTime();
     fillScheduleCustomerOptions();
     checkDueWhatsAppSchedules();
