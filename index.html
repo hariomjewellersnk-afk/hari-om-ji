@@ -1,4 +1,4 @@
-<!-- deploy v11 -->
+<!-- deploy v13 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -118,6 +118,7 @@
       padding: 12px;
       margin-bottom: 12px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -324,17 +325,17 @@
     <div id="tickerBar" class="gold-card ticker-row">
       <div class="ticker-col">
         <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">GOLD COMEX</p>
-        <p id="tickerGold" style="font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px;">$3655.05</p>
+        <p id="tickerGold" style="font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px;">$3704.14</p>
       </div>
       <div class="divider-v"></div>
       <div class="ticker-col">
         <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">SILVER COMEX</p>
-        <p id="tickerSilver" style="font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px;">$43.36</p>
+        <p id="tickerSilver" style="font-size: 13px; font-weight: 800; color: #fff; margin-top: 2px;">$43.31</p>
       </div>
       <div class="divider-v"></div>
       <div class="ticker-col">
         <p style="font-size: 10px; color: rgba(252, 211, 77, 0.85);">USD / INR</p>
-        <p id="tickerInr" style="font-size: 13px; font-weight: 800; color: #6ee7b7; margin-top: 2px;">₹92.95</p>
+        <p id="tickerInr" style="font-size: 13px; font-weight: 800; color: #6ee7b7; margin-top: 2px;">₹92.38</p>
       </div>
     </div>
 
@@ -344,21 +345,22 @@
         <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
       </div>
 
-      <!-- Admin 24K Rate Box with Breakdown -->
+      <!-- Admin 24K & 99.50 BIS Rate Box -->
       <div class="admin-24k-box">
         <div>
           <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">👑 Admin 24K Gold Rate (999)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.75); margin-top: 2px;">1g: <span id="admin24k_1g">₹0</span> • Base+Duty: <span id="admin24k_base">₹0</span> • GST: <span id="admin24k_gst">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.85); margin-top: 2px;">99.50 BIS: <span id="admin995_10g" style="color:#6ee7b7;font-weight:700;">₹0</span> • 1g: <span id="admin24k_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.72); margin-top: 2px;">Base+Duty: <span id="admin24k_base">₹0</span> • GST: <span id="admin24k_gst">₹0</span></p>
         </div>
         <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
       </div>
 
-      <!-- Quick Target 24K Rate Calibrator -->
+      <!-- Target % Calibrator -->
       <div class="field-group" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; border: 1px solid rgba(245,158,11,0.25);">
-        <label class="field-label" for="target24kInput">🎯 Target 24K Rate (₹/10g) — Sab kuch laga ke</label>
+        <label class="field-label" for="targetPctInput">🎯 Target % (Spot 10g ke upar %)</label>
         <div class="btn-row">
-          <input id="target24kInput" type="number" value="129950" placeholder="उदा. 129950" />
-          <button type="button" id="applyTarget24kBtn" class="gold-btn" onclick="hariomCalibrate24k()" style="padding: 0 14px; border-radius: 10px; white-space: nowrap;">Apply</button>
+          <input id="targetPctInput" type="number" step="0.01" value="0" placeholder="उदा. 0 या 1.5" />
+          <button type="button" id="applyTargetPctBtn" class="gold-btn" onclick="hariomCalibrateByPercent()" style="padding: 0 14px; border-radius: 10px; white-space: nowrap;">Apply</button>
         </div>
       </div>
 
@@ -369,15 +371,15 @@
       <div class="grid-2">
         <div class="field-group">
           <label class="field-label">COMEX Gold ($/oz)</label>
-          <input id="comexGold" type="number" step="0.01" value="3655.05" oninput="hariomRefreshRates()" />
+          <input id="comexGold" type="number" step="0.01" value="3704.14" oninput="hariomRefreshRates()" />
         </div>
         <div class="field-group">
           <label class="field-label">COMEX Silver ($/oz)</label>
-          <input id="comexSilver" type="number" step="0.01" value="43.36" oninput="hariomRefreshRates()" />
+          <input id="comexSilver" type="number" step="0.01" value="43.31" oninput="hariomRefreshRates()" />
         </div>
         <div class="field-group">
           <label class="field-label">USD to INR (₹)</label>
-          <input id="usdinr" type="number" step="0.01" value="92.95" oninput="hariomRefreshRates()" />
+          <input id="usdinr" type="number" step="0.01" value="92.38" oninput="hariomRefreshRates()" />
         </div>
         <div class="field-group">
           <label class="field-label">Gold Import Duty (%)</label>
@@ -614,35 +616,39 @@
         if (getStorage("hoj_sduty_v3")) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
         if (getStorage("hoj_gprem_v3")) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
         if (getStorage("hoj_sprem_v3")) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
+        if (getStorage("hoj_target_pct_v13")) document.getElementById("targetPctInput").value = getStorage("hoj_target_pct_v13");
         if (getStorage("hoj_gst_v3") !== null) {
           document.getElementById("gstToggle").checked = getStorage("hoj_gst_v3") === "true";
         }
       } catch (e) {}
     }
 
-    function applyGoldTargetIfNeeded(targetFinalRate) {
+    function applyTargetPercent(pctValue) {
+      const pct = parseFloat(pctValue);
+      if (!Number.isFinite(pct)) return;
       const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
       const inr = parseFloat(document.getElementById("usdinr").value) || 0;
       const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
-      const gstChecked = document.getElementById("gstToggle").checked;
-      const gstMult = gstChecked ? 1.03 : 1;
-      const rawBase = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100);
-      const neededBase = targetFinalRate / gstMult;
-      const newPrem = Math.round((neededBase - rawBase) * 100) / 100;
+
+      const rawSpot10g = ((goldOz * inr) / TROY_OZ) * 10;
+      const targetBase10g = rawSpot10g * (1 + pct / 100);
+      const dutyPart10g = rawSpot10g * (1 + gDutyPct / 100);
+      const newPrem = Math.round((targetBase10g - dutyPart10g) * 100) / 100;
+
       document.getElementById("goldPrem").value = newPrem;
       setStorage("hoj_gprem_v3", newPrem);
-      setStorage("hoj_v11_calibrated", "1");
+      setStorage("hoj_target_pct_v13", String(pct));
       hariomRefreshRates();
     }
 
-    function hariomCalibrate24k() {
-      const targetVal = parseFloat(document.getElementById("target24kInput").value);
-      if (!targetVal || targetVal <= 0) {
-        alert("कृपया सही Target 24K Rate डालें");
+    function hariomCalibrateByPercent() {
+      const pctInput = document.getElementById("targetPctInput");
+      const pct = parseFloat(pctInput ? pctInput.value : "");
+      if (!Number.isFinite(pct)) {
+        alert("कृपया सही Target % डालें");
         return;
       }
-      document.getElementById("gstToggle").checked = true;
-      applyGoldTargetIfNeeded(targetVal);
+      applyTargetPercent(pct);
     }
 
     function hariomRefreshRates() {
@@ -681,6 +687,7 @@
         setText("g24_10g", formatINR(g24_10g));
         setText("g24_1g", formatINR(g24_10g / 10));
         setText("admin24k_10g", formatINR(g24_10g));
+        setText("admin995_10g", formatINR(g995_10g));
         setText("admin24k_1g", formatINR(g24_10g / 10));
         setText("admin24k_base", formatINR(gBase10g));
         setText("admin24k_gst", formatINR(gGstAmt10g));
@@ -735,9 +742,9 @@
         }
       } catch (e) {}
 
-      if (!getStorage("hoj_v11_calibrated")) {
-        document.getElementById("gstToggle").checked = true;
-        applyGoldTargetIfNeeded(129950);
+      const savedPct = getStorage("hoj_target_pct_v13");
+      if (savedPct !== null && savedPct !== "") {
+        applyTargetPercent(savedPct);
       } else {
         hariomRefreshRates();
       }
@@ -1221,9 +1228,9 @@
 
     setTodayDate();
     loadSavedSettings();
-    if (!getStorage("hoj_v11_calibrated")) {
-      document.getElementById("gstToggle").checked = true;
-      applyGoldTargetIfNeeded(129950);
+    const initPct = getStorage("hoj_target_pct_v13");
+    if (initPct !== null && initPct !== "") {
+      applyTargetPercent(initPct);
     } else {
       hariomRefreshRates();
     }
