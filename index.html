@@ -1,4 +1,4 @@
-<!-- deploy v14 -->
+<!-- deploy v15 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -707,7 +707,10 @@
       } catch (e) {}
     }
 
+    let isFetchingLive = false;
     async function fetchLiveComex(manualClick) {
+      if (isFetchingLive) return;
+      isFetchingLive = true;
       const statusEl = document.getElementById("liveStatus");
       const btnEl = document.getElementById("liveBtn");
       if (statusEl) statusEl.textContent = "Updating Live...";
@@ -748,6 +751,7 @@
         hariomRefreshRates();
       }
       if (btnEl) btnEl.textContent = "📡 Live";
+      isFetchingLive = false;
 
       if (updated) {
         const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
@@ -1237,10 +1241,19 @@
     fillScheduleCustomerOptions();
     checkDueWhatsAppSchedules();
     window.setInterval(checkDueWhatsAppSchedules, 10000);
+    window.setInterval(function () {
+      if (!document.hidden) fetchLiveComex(false);
+    }, 60000);
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) checkDueWhatsAppSchedules();
+      if (!document.hidden) {
+        checkDueWhatsAppSchedules();
+        fetchLiveComex(false);
+      }
     });
-    window.addEventListener("pageshow", checkDueWhatsAppSchedules);
+    window.addEventListener("pageshow", function () {
+      checkDueWhatsAppSchedules();
+      fetchLiveComex(false);
+    });
 
     if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
       hideGate();
