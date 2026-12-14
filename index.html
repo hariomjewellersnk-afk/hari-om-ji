@@ -1,4 +1,4 @@
-<!-- deploy v16 -->
+<!-- deploy v17 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -676,20 +676,21 @@
         setText("tickerSilver", "$" + silverOz.toFixed(2));
         setText("tickerInr", "₹" + inr.toFixed(2));
 
-        const gBase10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
-        const g24_10g = gBase10g * gstMult;
-        const gGstAmt10g = g24_10g - gBase10g;
-        const g995_10g = gBase10g * 0.995 * gstMult;
-        const g22_10g = gBase10g * 0.916 * gstMult;
-        const g18_10g = gBase10g * 0.75 * gstMult;
-        const g14_10g = gBase10g * 0.585 * gstMult;
+        // 995 base calculation (purity / 995)
+        const g995Base10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
+        const g995_10g = g995Base10g * gstMult;
+        const g24_10g = g995Base10g * (999 / 995) * gstMult;
+        const gGstAmt10g = g24_10g - (g995Base10g * (999 / 995));
+        const g22_10g = g995Base10g * (916 / 995) * gstMult;
+        const g18_10g = g995Base10g * (750 / 995) * gstMult;
+        const g14_10g = g995Base10g * (585 / 995) * gstMult;
 
         setText("g24_10g", formatINR(g24_10g));
         setText("g24_1g", formatINR(g24_10g / 10));
         setText("admin24k_10g", formatINR(g24_10g));
         setText("admin995_10g", formatINR(g995_10g));
         setText("admin24k_1g", formatINR(g24_10g / 10));
-        setText("admin24k_base", formatINR(gBase10g));
+        setText("admin24k_base", formatINR(g995Base10g));
         setText("admin24k_gst", formatINR(gGstAmt10g));
         setText("g22_10g", formatINR(g22_10g));
         setText("g22_1g_sub", formatINR(g22_10g / 10));
