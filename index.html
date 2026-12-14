@@ -1,4 +1,4 @@
-<!-- deploy v7 -->
+<!-- deploy v9 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -92,6 +92,7 @@
       100% { transform: translateY(-4px) scale(1); opacity: 1; }
     }
 
+    /* Customer view mein GST box aur admin-only cheezein chhupi rahengi */
     #lockBtn,
     #tickerBar,
     #dateBanner .gst-box {
@@ -105,10 +106,21 @@
     body.admin-date-only main > *:not(#dateBanner):not(#adminPanel) {
       display: none !important;
     }
-    body.admin-date-only #dateBanner .gst-box,
     body.admin-date-only #dateBanner #liveStatus,
     body.admin-date-only #lockBtn {
       display: none !important;
+    }
+
+    .admin-24k-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     #regGate {
@@ -331,6 +343,16 @@
         <h2 style="font-size: 14px; font-weight: 700; color: #fcd34d;">⚙️ Owner Control Panel</h2>
         <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
       </div>
+
+      <!-- Admin 24K Rate Box -->
+      <div class="admin-24k-box">
+        <div>
+          <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">👑 Admin 24K Gold Rate (999)</p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.75); margin-top: 2px;">1g: <span id="admin24k_1g">₹0</span></p>
+        </div>
+        <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
+      </div>
+
       <div class="banner-row" style="background: rgba(0,0,0,0.35); padding: 10px; border-radius: 12px; margin-bottom: 12px;">
         <span style="font-size: 12px; color: #a7f3d0;">🔄 लाइव COMEX & USD/INR अपडेट करें</span>
         <button type="button" id="refreshAdminBtn" class="mini-btn" onclick="fetchLiveComex(true)" style="background: #059669; color: #fff; border: none;">Refresh Live</button>
@@ -623,6 +645,8 @@
 
         setText("g24_10g", formatINR(g24_10g));
         setText("g24_1g", formatINR(g24_10g / 10));
+        setText("admin24k_10g", formatINR(g24_10g));
+        setText("admin24k_1g", formatINR(g24_10g / 10));
         setText("g995_10g_sub", formatINR(g995_10g));
         setText("g22_10g", formatINR(g22_10g));
         setText("g22_1g_sub", formatINR(g22_10g / 10));
@@ -740,6 +764,7 @@
       document.body.classList.toggle("admin-unlocked", Boolean(show));
       document.body.classList.toggle("admin-date-only", Boolean(show));
       setTodayDate();
+      hariomRefreshRates();
       if (show) hariomSyncCustomers();
     }
 
@@ -1085,7 +1110,7 @@
       }
     }
 
-    function drawStoryContent(ctx, canvas, logoImg) {
+    function drawStoryContent(ctx, canvas) {
       ctx.fillStyle = "#1a0b05";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1102,18 +1127,12 @@
       ctx.font = "34px sans-serif";
       ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
 
-      if (logoImg) {
-        ctx.drawImage(logoImg, 465, 325, 150, 150);
-      }
-
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 46px sans-serif";
       ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
       ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
       ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
-    }
 
-    function downloadStoryCanvas(canvas) {
       const link = document.createElement("a");
       link.download = "hari-om-rates-story.png";
       link.href = canvas.toDataURL("image/png");
@@ -1126,12 +1145,11 @@
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = function () {
-        drawStoryContent(ctx, canvas, img);
-        downloadStoryCanvas(canvas);
+        drawStoryContent(ctx, canvas);
+        ctx.drawImage(img, 465, 325, 150, 150);
       };
       img.onerror = function () {
-        drawStoryContent(ctx, canvas, null);
-        downloadStoryCanvas(canvas);
+        drawStoryContent(ctx, canvas);
       };
       img.src = LOGO_URL;
     }
