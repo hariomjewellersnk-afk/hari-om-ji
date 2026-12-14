@@ -1,4 +1,4 @@
-<!-- deploy v15 -->
+<!-- deploy v16 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1243,7 +1243,7 @@
     window.setInterval(checkDueWhatsAppSchedules, 10000);
     window.setInterval(function () {
       if (!document.hidden) fetchLiveComex(false);
-    }, 60000);
+    }, 30000);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
         checkDueWhatsAppSchedules();
