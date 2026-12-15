@@ -1255,4 +1255,12 @@
       checkDueWhatsAppSchedules();
     });
 
-    if (getStorage("hariom_cust_name") && getStorage
+    if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
+      hideGate();
+    } else {
+      showGate();
+    }
+    fetchLiveComex(false);
+  </script>
+</body>
+</html>
