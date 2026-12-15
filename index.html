@@ -1,4 +1,4 @@
-<!-- deploy v17 -->
+<!-- deploy v18 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -349,7 +349,7 @@
       <div class="admin-24k-box">
         <div>
           <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">👑 Admin 24K Gold Rate (999)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.85); margin-top: 2px;">99.50 BIS: <span id="admin995_10g" style="color:#6ee7b7;font-weight:700;">₹0</span> • 1g: <span id="admin24k_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.85); margin-top: 2px;">99.50 BIS (10g): <span id="admin995_10g" style="color:#6ee7b7;font-weight:700;">₹0</span> • 1g: <span id="admin24k_1g">₹0</span></p>
           <p style="font-size: 11px; color: rgba(254,243,199,0.72); margin-top: 2px;">Base+Duty: <span id="admin24k_base">₹0</span> • GST: <span id="admin24k_gst">₹0</span></p>
         </div>
         <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
@@ -468,6 +468,13 @@
           <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g24_1g">₹0</span></p>
         </div>
         <p id="g24_10g" style="font-size: 20px; font-weight: 800; color: #fff;">₹0</p>
+      </div>
+      <div class="rate-row">
+        <div>
+          <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (995 BIS)</p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g995_1g">₹0</span></p>
+        </div>
+        <p id="g995_10g" style="font-size: 20px; font-weight: 800; color: #fff;">₹0</p>
       </div>
       <div class="rate-row">
         <div>
@@ -676,7 +683,7 @@
         setText("tickerSilver", "$" + silverOz.toFixed(2));
         setText("tickerInr", "₹" + inr.toFixed(2));
 
-        // 995 base calculation (purity / 995)
+        // 995 base calculation (10g)
         const g995Base10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
         const g995_10g = g995Base10g * gstMult;
         const g24_10g = g995Base10g * (999 / 995) * gstMult;
@@ -687,6 +694,8 @@
 
         setText("g24_10g", formatINR(g24_10g));
         setText("g24_1g", formatINR(g24_10g / 10));
+        setText("g995_10g", formatINR(g995_10g));
+        setText("g995_1g", formatINR(g995_10g / 10));
         setText("admin24k_10g", formatINR(g24_10g));
         setText("admin995_10g", formatINR(g995_10g));
         setText("admin24k_1g", formatINR(g24_10g / 10));
@@ -983,12 +992,14 @@
 
     function getRateWhatsAppMessage() {
       const g24 = document.getElementById("g24_10g").textContent;
+      const g995 = document.getElementById("g995_10g").textContent;
       const g22 = document.getElementById("g22_10g").textContent;
       const s999 = document.getElementById("s999_kg").textContent;
       const gstLabel = document.getElementById("gstToggle").checked ? " (3% GST सहित)" : " (बिना GST)";
       return "*Hari ॐ Jewellers* - आज के सराफा भाव" + gstLabel + "\n" +
-        "24K Gold (10g): *" + g24 + "*\n" +
-        "22K Gold (10g): *" + g22 + "*\n" +
+        "24K Gold 999 (10g): *" + g24 + "*\n" +
+        "24K Gold 995 BIS (10g): *" + g995 + "*\n" +
+        "22K Gold 916 (10g): *" + g22 + "*\n" +
         "Silver 999 (1Kg): *" + s999 + "*\n" +
         "Vani Vihar, Adhoiwala, Dehradun - Hari ॐ जी";
     }
@@ -1181,10 +1192,11 @@
       ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
 
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 46px sans-serif";
-      ctx.fillText("24K Gold (10g): " + document.getElementById("g24_10g").textContent, 540, 620);
-      ctx.fillText("22K Gold (10g): " + document.getElementById("g22_10g").textContent, 540, 740);
-      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 860);
+      ctx.font = "bold 44px sans-serif";
+      ctx.fillText("24K Gold 999 (10g): " + document.getElementById("g24_10g").textContent, 540, 580);
+      ctx.fillText("24K Gold 995 (10g): " + document.getElementById("g995_10g").textContent, 540, 685);
+      ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 790);
+      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 895);
 
       const link = document.createElement("a");
       link.download = "hari-om-rates-story.png";
@@ -1244,16 +1256,14 @@
     window.setInterval(checkDueWhatsAppSchedules, 10000);
     window.setInterval(function () {
       if (!document.hidden) fetchLiveComex(false);
-    }, 30000);
+    }, 180000);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
         checkDueWhatsAppSchedules();
-        fetchLiveComex(false);
       }
     });
     window.addEventListener("pageshow", function () {
       checkDueWhatsAppSchedules();
-      fetchLiveComex(false);
     });
 
     if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
