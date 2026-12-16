@@ -1,5 +1,5 @@
-/* Hari Om Jewellers - Service Worker (deploy v8) */
-const CACHE_NAME = "hari-om-bullion-v8";
+/* Hari Om Jewellers - Service Worker (deploy v9) */
+const CACHE_NAME = "hari-om-bullion-v9";
 const LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
 
 const APP_SHELL = [
