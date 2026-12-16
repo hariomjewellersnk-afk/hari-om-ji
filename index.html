@@ -1,4 +1,4 @@
-<!-- deploy v27 -->
+<!-- deploy v28 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -517,60 +517,61 @@
   </main>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
-    const LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
-    const TROY_OZ = 31.1035;
-    const CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
-    let customersData = [];
-    let cloudSaveTimer = null;
+    var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
+    var LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
+    var TROY_OZ = 31.1035;
+    var CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
+    var customersData = [];
+    var cloudSaveTimer = null;
+    var isFetchingLive = false;
 
     function setStorage(key, val) {
-      try { localStorage.setItem(key, val); } catch (e) {}
+      try { window.localStorage.setItem(key, val); } catch (e) {}
     }
 
     function getStorage(key) {
-      try { return localStorage.getItem(key); } catch (e) { return null; }
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
     }
 
     function setText(id, val) {
-      const el = document.getElementById(id);
+      var el = document.getElementById(id);
       if (el) el.textContent = val;
     }
 
     function hideGate() {
-      const gate = document.getElementById("regGate");
+      var gate = document.getElementById("regGate");
       if (gate) {
-        gate.classList.add("hidden");
+        gate.className = "hidden";
         gate.style.cssText = "display: none !important; visibility: hidden !important;";
       }
     }
 
     function showGate() {
-      const gate = document.getElementById("regGate");
+      var gate = document.getElementById("regGate");
       if (gate) {
-        gate.classList.remove("hidden");
+        gate.className = "";
         gate.style.cssText = "display: flex !important; visibility: visible !important;";
       }
     }
 
     function hariomOpenPin() {
-      const modal = document.getElementById("pinModal");
-      const input = document.getElementById("pinInput");
+      var modal = document.getElementById("pinModal");
+      var input = document.getElementById("pinInput");
       if (modal) {
-        modal.classList.remove("hidden");
+        modal.className = "";
         modal.style.display = "flex";
       }
       if (input) {
         input.value = "";
-        input.focus();
+        try { input.focus(); } catch (e) {}
       }
     }
 
     function hariomClosePin() {
-      const modal = document.getElementById("pinModal");
-      const input = document.getElementById("pinInput");
+      var modal = document.getElementById("pinModal");
+      var input = document.getElementById("pinInput");
       if (modal) {
-        modal.classList.add("hidden");
+        modal.className = "hidden";
         modal.style.display = "none";
       }
       if (input) input.value = "";
@@ -581,7 +582,7 @@
     }
 
     function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
         return {
           "&": "&amp;",
           "<": "&lt;",
@@ -593,9 +594,9 @@
     }
 
     function setTodayDate() {
-      const el = document.getElementById("todayDate");
+      var el = document.getElementById("todayDate");
       if (!el) return;
-      const now = new Date();
+      var now = new Date();
       el.textContent = now.toLocaleDateString("hi-IN", {
         day: "2-digit",
         month: "short",
@@ -631,35 +632,38 @@
 
     function saveSettingsToCloud(showToast) {
       if (!GOOGLE_SCRIPT_URL) return;
-      const payload = {
+      var payload = {
         action: "saveSettings",
         settings: getCurrentSettingsObject()
       };
-      fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      }).then(function () {
-        if (showToast) alert("✅ रेट और सेटिंग्स सभी ग्राहकों के लिए सेव हो गईं!");
-      }).catch(function () {
-        if (showToast) alert("सेव करने में समस्या आई, दोबारा प्रयास करें।");
-      });
+      try {
+        fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        }).then(function () {
+          if (showToast) alert("✅ रेट और सेटिंग्स सभी ग्राहकों के लिए सेव हो गईं!");
+        }).catch(function () {
+          if (showToast) alert("सेव करने में समस्या आई, दोबारा प्रयास करें।");
+        });
+      } catch (e) {}
     }
 
-    async function loadSettingsFromCloud() {
-      if (!GOOGLE_SCRIPT_URL) return false;
-      try {
-        const sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
-        const res = await fetch(GOOGLE_SCRIPT_URL + sep + "action=getSettings&_t=" + Date.now());
-        const data = await res.json();
-        if (data && data.status === "success" && data.settings) {
-          applySettingsObject(data.settings);
-          hariomRefreshRates(false);
-          return true;
-        }
-      } catch (e) {}
-      return false;
+    function loadSettingsFromCloud() {
+      if (!GOOGLE_SCRIPT_URL) return Promise.resolve(false);
+      var sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
+      return fetch(GOOGLE_SCRIPT_URL + sep + "action=getSettings&_t=" + Date.now())
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.status === "success" && data.settings) {
+            applySettingsObject(data.settings);
+            hariomRefreshRates(false);
+            return true;
+          }
+          return false;
+        })
+        .catch(function () { return false; });
     }
 
     function loadSavedSettings() {
@@ -679,8 +683,8 @@
 
     function hariomRefreshRates(syncToCloud) {
       try {
-        const s = getCurrentSettingsObject();
-        const gstMult = s.gst ? 1.03 : 1;
+        var s = getCurrentSettingsObject();
+        var gstMult = s.gst ? 1.03 : 1;
 
         setStorage("hoj_gold_v3", String(s.gold));
         setStorage("hoj_silver_v3", String(s.silver));
@@ -695,17 +699,16 @@
         setText("tickerSilver", "$" + s.silver.toFixed(2));
         setText("tickerInr", "₹" + s.inr.toFixed(2));
 
-        // Single exact calculation for both Customer Card and Admin Card
-        const gBase10g = ((s.gold * s.inr) / TROY_OZ) * 10 * (1 + s.gduty / 100) + s.gprem;
-        const g24_10g = gBase10g * gstMult;
-        const gGstAmt10g = g24_10g - gBase10g;
-        const g995_10g = gBase10g * (995 / 999) * gstMult;
-        const g22_10g = gBase10g * (916 / 999) * gstMult;
-        const g18_10g = gBase10g * (750 / 999) * gstMult;
-        const g14_10g = gBase10g * (585 / 999) * gstMult;
+        var gBase10g = ((s.gold * s.inr) / TROY_OZ) * 10 * (1 + s.gduty / 100) + s.gprem;
+        var g24_10g = gBase10g * gstMult;
+        var gGstAmt10g = g24_10g - gBase10g;
+        var g995_10g = gBase10g * (995 / 999) * gstMult;
+        var g22_10g = gBase10g * (916 / 999) * gstMult;
+        var g18_10g = gBase10g * (750 / 999) * gstMult;
+        var g14_10g = gBase10g * (585 / 999) * gstMult;
 
-        const formatted24k10g = formatINR(g24_10g);
-        const formatted24k1g = formatINR(g24_10g / 10);
+        var formatted24k10g = formatINR(g24_10g);
+        var formatted24k1g = formatINR(g24_10g / 10);
 
         setText("g995_10g", formatted24k10g);
         setText("g995_1g", formatted24k1g);
@@ -722,14 +725,14 @@
         setText("g14_10g", formatINR(g14_10g));
         setText("g14_1g_sub", formatINR(g14_10g / 10));
 
-        const sBaseKg = ((s.silver * s.inr) / TROY_OZ) * 1000 * (1 + s.sduty / 100) + s.sprem;
-        const s999_kg = sBaseKg * gstMult;
-        const s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
+        var sBaseKg = ((s.silver * s.inr) / TROY_OZ) * 1000 * (1 + s.sduty / 100) + s.sprem;
+        var s999_kg = sBaseKg * gstMult;
+        var s925_10g = (sBaseKg * 0.925 / 100) * gstMult;
 
         setText("s999_kg", formatINR(s999_kg));
         setText("s925_10g", formatINR(s925_10g));
 
-        if (syncToCloud && document.body.classList.contains("admin-unlocked")) {
+        if (syncToCloud && document.body.className.indexOf("admin-unlocked") !== -1) {
           clearTimeout(cloudSaveTimer);
           cloudSaveTimer = setTimeout(function () {
             saveSettingsToCloud(false);
@@ -738,50 +741,53 @@
       } catch (e) {}
     }
 
-    let isFetchingLive = false;
-    async function fetchLiveComex(manualClick) {
+    function fetchLiveComex(manualClick) {
       if (isFetchingLive) return;
       isFetchingLive = true;
       setTodayDate();
-      const statusEl = document.getElementById("liveStatus");
-      const btnEl = document.getElementById("liveBtn");
+      var statusEl = document.getElementById("liveStatus");
+      var btnEl = document.getElementById("liveBtn");
       if (statusEl) statusEl.textContent = "Updating Live...";
       if (btnEl) btnEl.textContent = "⏳...";
-      let updated = false;
 
-      await loadSettingsFromCloud();
+      loadSettingsFromCloud().then(function () {
+        var updated = false;
+        var fxP = fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }).catch(function () { return null; });
+        var goldP = fetch("https://api.gold-api.com/price/XAU").then(function (r) { return r.json(); }).catch(function () { return null; });
+        var silverP = fetch("https://api.gold-api.com/price/XAG").then(function (r) { return r.json(); }).catch(function () { return null; });
 
-      const [fxResult, goldResult, silverResult] = await Promise.allSettled([
-        fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }),
-        fetch("https://api.gold-api.com/price/XAU").then(function (r) { return r.json(); }),
-        fetch("https://api.gold-api.com/price/XAG").then(function (r) { return r.json(); })
-      ]);
+        Promise.all([fxP, goldP, silverP]).then(function (results) {
+          var fxVal = results[0];
+          var goldVal = results[1];
+          var silverVal = results[2];
 
-      if (fxResult.status === "fulfilled" && fxResult.value && fxResult.value.rates && fxResult.value.rates.INR) {
-        document.getElementById("usdinr").value = Number(fxResult.value.rates.INR).toFixed(2);
-        updated = true;
-      }
-      if (goldResult.status === "fulfilled" && goldResult.value && goldResult.value.price) {
-        document.getElementById("comexGold").value = parseFloat(goldResult.value.price).toFixed(2);
-        updated = true;
-      }
-      if (silverResult.status === "fulfilled" && silverResult.value && silverResult.value.price) {
-        document.getElementById("comexSilver").value = parseFloat(silverResult.value.price).toFixed(2);
-        updated = true;
-      }
+          if (fxVal && fxVal.rates && fxVal.rates.INR) {
+            document.getElementById("usdinr").value = Number(fxVal.rates.INR).toFixed(2);
+            updated = true;
+          }
+          if (goldVal && goldVal.price) {
+            document.getElementById("comexGold").value = parseFloat(goldVal.price).toFixed(2);
+            updated = true;
+          }
+          if (silverVal && silverVal.price) {
+            document.getElementById("comexSilver").value = parseFloat(silverVal.price).toFixed(2);
+            updated = true;
+          }
 
-      hariomRefreshRates(document.body.classList.contains("admin-unlocked"));
-      if (btnEl) btnEl.textContent = "📡 Live";
-      isFetchingLive = false;
+          hariomRefreshRates(document.body.className.indexOf("admin-unlocked") !== -1);
+          if (btnEl) btnEl.textContent = "📡 Live";
+          isFetchingLive = false;
 
-      if (updated) {
-        const nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-        if (statusEl) statusEl.textContent = "Live (" + nowTime + ")";
-        if (manualClick) alert("✅ लाइव COMEX Gold, Silver और USD/INR रेट अपडेट हो गए हैं!");
-      } else {
-        if (statusEl) statusEl.textContent = "Synced Rates";
-        if (manualClick) alert("लाइव सर्वर व्यस्त है, सेव किए गए रेट दिखाए जा रहे हैं।");
-      }
+          if (updated) {
+            var nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+            if (statusEl) statusEl.textContent = "Live (" + nowTime + ")";
+            if (manualClick) alert("✅ लाइव COMEX Gold, Silver और USD/INR रेट अपडेट हो गए हैं!");
+          } else {
+            if (statusEl) statusEl.textContent = "Synced Rates";
+            if (manualClick) alert("लाइव सर्वर व्यस्त है, सेव किए गए रेट दिखाए जा रहे हैं।");
+          }
+        });
+      });
     }
 
     function saveCustomerToSheet(name, phone) {
@@ -801,21 +807,22 @@
     }
 
     function hariomRegister() {
-      const nameInput = document.getElementById("custName");
-      const phoneInput = document.getElementById("custPhone");
-      const name = (nameInput ? nameInput.value : "").trim();
-      let phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "");
-      if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
-      if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
+      var nameInput = document.getElementById("custName");
+      var phoneInput = document.getElementById("custPhone");
+      var name = nameInput && nameInput.value ? String(nameInput.value).replace(/^\s+|\s+$/g, "") : "";
+      var rawPhone = phoneInput && phoneInput.value ? String(phoneInput.value) : "";
+      var phone = rawPhone.replace(/\D/g, "");
+      if (phone.length === 12 && phone.indexOf("91") === 0) phone = phone.slice(2);
+      if (phone.length === 11 && phone.indexOf("0") === 0) phone = phone.slice(1);
 
       if (!name) {
         alert("कृपया अपना शुभ नाम लिखें");
-        if (nameInput) nameInput.focus();
+        if (nameInput) try { nameInput.focus(); } catch (e) {}
         return;
       }
       if (phone.length !== 10) {
         alert("कृपया सही 10 अंकों का मोबाइल नंबर डालें");
-        if (phoneInput) phoneInput.focus();
+        if (phoneInput) try { phoneInput.focus(); } catch (e) {}
         return;
       }
 
@@ -831,11 +838,15 @@
     window.hariomClosePin = hariomClosePin;
 
     function toggleAdminPanel(show) {
-      const panel = document.getElementById("adminPanel");
+      var panel = document.getElementById("adminPanel");
       if (!panel) return;
-      panel.classList.toggle("hidden", !show);
-      document.body.classList.toggle("admin-unlocked", Boolean(show));
-      document.body.classList.toggle("admin-date-only", Boolean(show));
+      if (show) {
+        panel.className = "gold-card";
+        document.body.className = "admin-unlocked admin-date-only";
+      } else {
+        panel.className = "hidden gold-card";
+        document.body.className = "";
+      }
       setTodayDate();
       hariomRefreshRates(false);
       if (show) hariomSyncCustomers();
@@ -847,19 +858,21 @@
     }
 
     function hariomSetPin() {
-      const np = (document.getElementById("newPin").value || "").trim();
+      var npInput = document.getElementById("newPin");
+      var np = npInput && npInput.value ? String(npInput.value).replace(/^\s+|\s+$/g, "") : "";
       if (np.length !== 4) {
         alert("कृपया 4 अंकों का नया PIN डालें");
         return;
       }
       setStorage("hariom_local_pin", np);
-      document.getElementById("newPin").value = "";
+      npInput.value = "";
       alert("नया PIN save हो गया");
     }
 
-    async function hariomUnlockPin() {
-      const pin = (document.getElementById("pinInput").value || "").trim();
-      const savedLocalPin = getStorage("hariom_local_pin") || "9927";
+    function hariomUnlockPin() {
+      var pinInput = document.getElementById("pinInput");
+      var pin = pinInput && pinInput.value ? String(pinInput.value).replace(/^\s+|\s+$/g, "") : "";
+      var savedLocalPin = getStorage("hariom_local_pin") || "9927";
 
       if (!pin) {
         alert("कृपया PIN डालें");
@@ -871,62 +884,60 @@
         toggleAdminPanel(true);
         return;
       }
-      try {
-        const url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
-        const res = await fetch(url);
-        const data = await res.json();
-        if (data && data.status === "success" && data.valid) {
-          hariomClosePin();
-          hideGate();
-          toggleAdminPanel(true);
-          return;
-        }
-      } catch (err) {}
-      alert("गलत PIN!");
+      var url = GOOGLE_SCRIPT_URL + "?action=verifyPin&pin=" + encodeURIComponent(pin);
+      fetch(url)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.status === "success" && data.valid) {
+            hariomClosePin();
+            hideGate();
+            toggleAdminPanel(true);
+          } else {
+            alert("गलत PIN!");
+          }
+        })
+        .catch(function () {
+          alert("गलत PIN!");
+        });
     }
 
     function normalizeCustomerList(payload) {
-      const rawList = Array.isArray(payload)
-        ? payload
-        : Array.isArray(payload && payload.customers)
-        ? payload.customers
-        : Array.isArray(payload && payload.data)
-        ? payload.data
-        : Array.isArray(payload && payload.rows)
-        ? payload.rows
-        : null;
-
+      var rawList = null;
+      if (Array.isArray(payload)) rawList = payload;
+      else if (payload && Array.isArray(payload.customers)) rawList = payload.customers;
+      else if (payload && Array.isArray(payload.data)) rawList = payload.data;
+      else if (payload && Array.isArray(payload.rows)) rawList = payload.rows;
       if (!rawList) return [];
 
       return rawList
         .filter(function (item) { return item && typeof item === "object"; })
         .map(function (item) {
           return {
-            name: item.name ?? item.Name ?? item.customerName ?? item["नाम"] ?? "",
-            phone: item.phone ?? item.Phone ?? item.mobile ?? item.Mobile ?? item["मोबाइल"] ?? "",
-            date: item.date ?? item.Date ?? item.timestamp ?? item.Timestamp ?? item["दिनांक"] ?? ""
+            name: item.name || item.Name || item.customerName || item["नाम"] || "",
+            phone: item.phone || item.Phone || item.mobile || item.Mobile || item["मोबाइल"] || "",
+            date: item.date || item.Date || item.timestamp || item.Timestamp || item["दिनांक"] || ""
           };
         })
         .filter(function (c) {
-          return String(c.name).trim() || String(c.phone).trim();
+          return String(c.name || "").trim() || String(c.phone || "").trim();
         });
     }
 
     function fillScheduleCustomerOptions() {
-      const select = document.getElementById("scheduleCustomer");
+      var select = document.getElementById("scheduleCustomer");
       if (!select) return;
-      const current = select.value;
+      var current = select.value;
       select.innerHTML = '<option value="">ग्राहक सूची से चुनें…</option>' + customersData.map(function (c, index) {
-        const name = escapeHtml(c.name || "ग्राहक");
-        const phone = String(c.phone || "").replace(/\D/g, "");
+        var name = escapeHtml(c.name || "ग्राहक");
+        var phone = String(c.phone || "").replace(/\D/g, "");
         return '<option value="' + index + '">' + name + ' — ' + escapeHtml(phone) + '</option>';
       }).join("");
       if (current && customersData[Number(current)]) select.value = current;
     }
 
     function renderCustomers(list, persistCache) {
-      const container = document.getElementById("customerList");
-      const countEl = document.getElementById("custCount");
+      var container = document.getElementById("customerList");
+      var countEl = document.getElementById("custCount");
       customersData = Array.isArray(list) ? list : [];
       if (persistCache !== false) {
         try { setStorage(CUSTOMER_CACHE_KEY, JSON.stringify(customersData)); } catch (e) {}
@@ -941,12 +952,12 @@
       }
 
       container.innerHTML = customersData.map(function (c) {
-        const cleanPhone = String(c.phone || "").replace(/\D/g, "");
-        const safeName = escapeHtml(c.name || "");
-        const safePhone = escapeHtml(cleanPhone || c.phone || "");
-        const safeDate = escapeHtml(c.date || "");
-        const waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
-        const msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ जी");
+        var cleanPhone = String(c.phone || "").replace(/\D/g, "");
+        var safeName = escapeHtml(c.name || "");
+        var safePhone = escapeHtml(cleanPhone || c.phone || "");
+        var safeDate = escapeHtml(c.date || "");
+        var waPhone = cleanPhone.length === 10 ? "91" + cleanPhone : cleanPhone;
+        var msg = encodeURIComponent("नमस्ते " + (c.name || "") + " जी, आज के लाइव रेट देखने के लिए धन्यवाद। - Hari ॐ जी");
         return (
           '<div class="cust-item">' +
             '<div>' +
@@ -960,31 +971,32 @@
       }).join("");
     }
 
-    async function hariomSyncCustomers() {
-      const container = document.getElementById("customerList");
+    function hariomSyncCustomers() {
+      var container = document.getElementById("customerList");
       if (container) {
         container.innerHTML = '<p style="color:#fde68a;text-align:center;padding:12px;">Sync हो रहा है...</p>';
       }
-      try {
-        const sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
-        const res = await fetch(GOOGLE_SCRIPT_URL + sep + "_t=" + Date.now(), {
-          method: "GET",
-          redirect: "follow"
-        });
-        const data = await res.json();
-        renderCustomers(normalizeCustomerList(data), true);
-      } catch (err) {
-        try {
-          const cached = JSON.parse(getStorage(CUSTOMER_CACHE_KEY) || "[]");
-          if (Array.isArray(cached) && cached.length) {
-            renderCustomers(cached, false);
-            return;
+      var sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
+      fetch(GOOGLE_SCRIPT_URL + sep + "_t=" + Date.now(), {
+        method: "GET",
+        redirect: "follow"
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          renderCustomers(normalizeCustomerList(data), true);
+        })
+        .catch(function () {
+          try {
+            var cached = JSON.parse(getStorage(CUSTOMER_CACHE_KEY) || "[]");
+            if (Array.isArray(cached) && cached.length) {
+              renderCustomers(cached, false);
+              return;
+            }
+          } catch (e) {}
+          if (container) {
+            container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
           }
-        } catch (e) {}
-        if (container) {
-          container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
-        }
-      }
+        });
     }
 
     function hariomExportCsv() {
@@ -992,20 +1004,20 @@
         alert("पहले Sync दबाएं");
         return;
       }
-      const rows = [["Date", "Name", "Phone"]].concat(
+      var rows = [["Date", "Name", "Phone"]].concat(
         customersData.map(function (c) {
           return [c.date || "", c.name || "", c.phone || ""];
         })
       );
-      const csv = rows.map(function (r) {
+      var csv = rows.map(function (r) {
         return r.map(function (v) {
           return '"' + String(v).replace(/"/g, '""') + '"';
         }).join(",");
       }).join("\n");
 
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
       a.href = url;
       a.download = "hari-om-customers.csv";
       a.click();
@@ -1013,10 +1025,10 @@
     }
 
     function getRateWhatsAppMessage() {
-      const g24 = document.getElementById("g995_10g").textContent;
-      const g22 = document.getElementById("g22_10g").textContent;
-      const s999 = document.getElementById("s999_kg").textContent;
-      const gstLabel = document.getElementById("gstToggle").checked ? " (3% GST सहित)" : " (बिना GST)";
+      var g24 = document.getElementById("g995_10g").textContent;
+      var g22 = document.getElementById("g22_10g").textContent;
+      var s999 = document.getElementById("s999_kg").textContent;
+      var gstLabel = document.getElementById("gstToggle").checked ? " (3% GST सहित)" : " (बिना GST)";
       return "*Hari ॐ Jewellers* - आज के सराफा भाव" + gstLabel + "\n" +
         "24K Gold (10g): *" + g24 + "*\n" +
         "22K Gold 916 (10g): *" + g22 + "*\n" +
@@ -1030,7 +1042,7 @@
 
     function readWhatsAppSchedules() {
       try {
-        const parsed = JSON.parse(getStorage("hoj_wa_schedules_v1") || "[]");
+        var parsed = JSON.parse(getStorage("hoj_wa_schedules_v1") || "[]");
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) { return []; }
     }
@@ -1041,29 +1053,35 @@
     }
 
     function localDateValue(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
+      var y = date.getFullYear();
+      var m = String(date.getMonth() + 1);
+      var d = String(date.getDate());
+      if (m.length < 2) m = "0" + m;
+      if (d.length < 2) d = "0" + d;
       return y + "-" + m + "-" + d;
     }
 
     function setScheduleDefaultDateTime() {
-      const dateInput = document.getElementById("scheduleDate");
-      const timeInput = document.getElementById("scheduleTime");
+      var dateInput = document.getElementById("scheduleDate");
+      var timeInput = document.getElementById("scheduleTime");
       if (!dateInput || !timeInput) return;
-      const soon = new Date(Date.now() + 10 * 60 * 1000);
+      var soon = new Date(Date.now() + 10 * 60 * 1000);
+      var hh = String(soon.getHours());
+      var mm = String(soon.getMinutes());
+      if (hh.length < 2) hh = "0" + hh;
+      if (mm.length < 2) mm = "0" + mm;
       dateInput.value = localDateValue(soon);
-      timeInput.value = String(soon.getHours()).padStart(2, "0") + ":" + String(soon.getMinutes()).padStart(2, "0");
+      timeInput.value = hh + ":" + mm;
     }
 
     function addWhatsAppSchedule() {
-      const phoneInput = document.getElementById("schedulePhone");
-      let phone = String(phoneInput.value || "").replace(/\D/g, "");
-      if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
-      if (phone.length === 11 && phone.startsWith("0")) phone = phone.slice(1);
-      const dateValue = document.getElementById("scheduleDate").value;
-      const timeValue = document.getElementById("scheduleTime").value;
-      const message = document.getElementById("scheduleMessage").value.trim();
+      var phoneInput = document.getElementById("schedulePhone");
+      var phone = String(phoneInput.value || "").replace(/\D/g, "");
+      if (phone.length === 12 && phone.indexOf("91") === 0) phone = phone.slice(2);
+      if (phone.length === 11 && phone.indexOf("0") === 0) phone = phone.slice(1);
+      var dateValue = document.getElementById("scheduleDate").value;
+      var timeValue = document.getElementById("scheduleTime").value;
+      var message = String(document.getElementById("scheduleMessage").value || "").replace(/^\s+|\s+$/g, "");
 
       if (!/^\d{10}$/.test(phone)) {
         alert("कृपया सही 10 अंकों का WhatsApp मोबाइल नंबर डालें।");
@@ -1074,10 +1092,10 @@
         alert("कृपया संदेश की तारीख और समय चुनें।");
         return;
       }
-      const parts = dateValue.split("-").map(Number);
-      const clock = timeValue.split(":").map(Number);
-      const due = new Date(parts[0], parts[1] - 1, parts[2], clock[0], clock[1], 0, 0);
-      if (!Number.isFinite(due.getTime()) || due.getFullYear() !== parts[0] || due.getMonth() !== parts[1] - 1 || due.getDate() !== parts[2]) {
+      var parts = dateValue.split("-").map(Number);
+      var clock = timeValue.split(":").map(Number);
+      var due = new Date(parts[0], parts[1] - 1, parts[2], clock[0], clock[1], 0, 0);
+      if (isNaN(due.getTime()) || due.getFullYear() !== parts[0] || due.getMonth() !== parts[1] - 1 || due.getDate() !== parts[2]) {
         alert("तारीख या समय सही नहीं है।");
         return;
       }
@@ -1090,7 +1108,7 @@
         document.getElementById("scheduleMessage").focus();
         return;
       }
-      const items = readWhatsAppSchedules();
+      var items = readWhatsAppSchedules();
       if (items.length >= 30) {
         alert("एक साथ अधिकतम 30 संदेश तय किए जा सकते हैं। पहले कुछ पुराने संदेश हटाएँ।");
         return;
@@ -1110,18 +1128,18 @@
     }
 
     function renderWhatsAppSchedules() {
-      const list = document.getElementById("scheduleList");
+      var list = document.getElementById("scheduleList");
       if (!list) return;
-      const items = readWhatsAppSchedules().sort(function (a, b) { return a.dueAt - b.dueAt; });
+      var items = readWhatsAppSchedules().sort(function (a, b) { return a.dueAt - b.dueAt; });
       if (!items.length) {
         list.innerHTML = '<p class="schedule-small">अभी कोई संदेश तय नहीं है।</p>';
         return;
       }
       list.innerHTML = items.map(function (item) {
-        const dueText = new Date(item.dueAt).toLocaleString("hi-IN", { dateStyle: "medium", timeStyle: "short" });
-        const statusText = item.status === "due" ? "⏰ समय हो गया — WhatsApp खोलकर भेजें" :
+        var dueText = new Date(item.dueAt).toLocaleString("hi-IN", { dateStyle: "medium", timeStyle: "short" });
+        var statusText = item.status === "due" ? "⏰ समय हो गया — WhatsApp खोलकर भेजें" :
           item.status === "opened" ? "WhatsApp खुल चुका है — WhatsApp में भेजना अभी बाकी है" : "निर्धारित";
-        const action = item.status === "scheduled" ?
+        var action = item.status === "scheduled" ?
           '<button type="button" class="schedule-delete" data-schedule-delete="' + escapeHtml(item.id) + '">रद्द करें</button>' :
           item.status === "due" ?
           '<button type="button" class="schedule-open" data-schedule-open="' + escapeHtml(item.id) + '">WhatsApp खोलें</button><button type="button" class="schedule-delete" data-schedule-delete="' + escapeHtml(item.id) + '">हटाएँ</button>' :
@@ -1136,14 +1154,14 @@
     }
 
     function checkDueWhatsAppSchedules() {
-      const items = readWhatsAppSchedules();
-      let changed = false;
-      const now = Date.now();
+      var items = readWhatsAppSchedules();
+      var changed = false;
+      var now = Date.now();
       items.forEach(function (item) {
         if (item.status === "scheduled" && Number(item.dueAt) <= now) {
           item.status = "due";
           changed = true;
-          const notice = document.getElementById("scheduleNotice");
+          var notice = document.getElementById("scheduleNotice");
           if (notice) notice.innerText = "⏰ आपका तय किया हुआ WhatsApp संदेश तैयार है। नीचे “WhatsApp खोलें” दबाएँ।";
           if ("Notification" in window && Notification.permission === "granted") {
             try { new Notification("Hari ॐ Jewellers", { body: "आपका तय WhatsApp संदेश तैयार है। वेबसाइट खोलकर WhatsApp खोलें।" }); } catch (e) {}
@@ -1155,40 +1173,47 @@
     }
 
     function handleWhatsAppScheduleListClick(event) {
-      const openButton = event.target.closest("[data-schedule-open]");
-      const deleteButton = event.target.closest("[data-schedule-delete]");
-      if (openButton) {
-        const id = openButton.getAttribute("data-schedule-open");
-        const items = readWhatsAppSchedules();
-        const item = items.find(function (entry) { return entry.id === id; });
+      var target = event.target;
+      while (target && target !== document && !target.getAttribute("data-schedule-open") && !target.getAttribute("data-schedule-delete")) {
+        target = target.parentNode;
+      }
+      if (!target || target === document) return;
+      var openId = target.getAttribute("data-schedule-open");
+      var deleteId = target.getAttribute("data-schedule-delete");
+      if (openId) {
+        var items = readWhatsAppSchedules();
+        var item = null;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].id === openId) { item = items[i]; break; }
+        }
         if (!item) return;
-        const finalMessage = item.message.replace(/\{\{TODAY_RATES\}\}/g, getRateWhatsAppMessage());
-        const url = "https://wa.me/91" + item.phone + "?text=" + encodeURIComponent(finalMessage);
-        const newWindow = window.open(url, "_blank", "noopener");
+        var finalMessage = item.message.replace(/\{\{TODAY_RATES\}\}/g, getRateWhatsAppMessage());
+        var url = "https://wa.me/91" + item.phone + "?text=" + encodeURIComponent(finalMessage);
+        var newWindow = window.open(url, "_blank", "noopener");
         if (!newWindow) window.location.href = url;
         item.status = "opened";
         item.openedAt = Date.now();
         writeWhatsAppSchedules(items);
-        const notice = document.getElementById("scheduleNotice");
+        var notice = document.getElementById("scheduleNotice");
         if (notice) notice.innerText = "WhatsApp खोला गया है। संदेश भेजने के लिए WhatsApp में हरा Send बटन दबाएँ।";
         return;
       }
-      if (deleteButton) {
-        const id = deleteButton.getAttribute("data-schedule-delete");
-        writeWhatsAppSchedules(readWhatsAppSchedules().filter(function (entry) { return entry.id !== id; }));
+      if (deleteId) {
+        writeWhatsAppSchedules(readWhatsAppSchedules().filter(function (entry) { return entry.id !== deleteId; }));
       }
     }
 
-    async function enableScheduleNotifications() {
+    function enableScheduleNotifications() {
       if (!("Notification" in window)) {
         alert("इस ब्राउज़र में सूचना सुविधा उपलब्ध नहीं है। वेबसाइट खुली रखने पर समय होने पर सूची में सूचना दिखेगी।");
         return;
       }
       try {
-        const permission = await Notification.requestPermission();
-        document.getElementById("scheduleNotice").innerText = permission === "granted" ?
-          "✅ इस ब्राउज़र की सूचनाएँ चालू हो गईं। तय समय पर वेबसाइट खुली होनी चाहिए।" :
-          "सूचना की अनुमति नहीं मिली। वेबसाइट खुली रखने पर पेज में संदेश तैयार दिखेगा।";
+        Notification.requestPermission().then(function (permission) {
+          document.getElementById("scheduleNotice").innerText = permission === "granted" ?
+            "✅ इस ब्राउज़र की सूचनाएँ चालू हो गईं। तय समय पर वेबसाइट खुली होनी चाहिए।" :
+            "सूचना की अनुमति नहीं मिली। वेबसाइट खुली रखने पर पेज में संदेश तैयार दिखेगा।";
+        });
       } catch (e) {
         document.getElementById("scheduleNotice").innerText = "सूचना चालू नहीं हो सकी; पेज में समय होने पर सूचना दिखेगी।";
       }
@@ -1215,4 +1240,102 @@
       ctx.font = "bold 44px sans-serif";
       ctx.fillText("24K Gold (10g): " + document.getElementById("g995_10g").textContent, 540, 600);
       ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 720);
-      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent
+      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 840);
+
+      var link = document.createElement("a");
+      link.download = "hari-om-rates-story.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function hariomGenerateStory() {
+      var canvas = document.getElementById("storyCanvas");
+      var ctx = canvas.getContext("2d");
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = function () {
+        drawStoryContent(ctx, canvas);
+        ctx.drawImage(img, 465, 325, 150, 150);
+      };
+      img.onerror = function () {
+        drawStoryContent(ctx, canvas);
+      };
+      img.src = LOGO_URL;
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").then(function (reg) {
+          if (reg && typeof reg.update === "function") reg.update().catch(function () {});
+        }).catch(function () {});
+      });
+    }
+
+    var custPhoneEl = document.getElementById("custPhone");
+    if (custPhoneEl) {
+      custPhoneEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") hariomRegister();
+      });
+    }
+    var schedBtnEl = document.getElementById("scheduleWhatsAppBtn");
+    if (schedBtnEl) schedBtnEl.addEventListener("click", addWhatsAppSchedule);
+
+    var insertRateBtnEl = document.getElementById("insertRateMessageBtn");
+    if (insertRateBtnEl) {
+      insertRateBtnEl.addEventListener("click", function () {
+        var box = document.getElementById("scheduleMessage");
+        var marker = "{{TODAY_RATES}}";
+        if (box && box.value.indexOf(marker) === -1) {
+          var trimmed = String(box.value || "").replace(/^\s+|\s+$/g, "");
+          box.value = trimmed + (trimmed ? "\n\n" : "") + marker;
+        }
+        var notice = document.getElementById("scheduleNotice");
+        if (notice) notice.innerText = "समय होने पर WhatsApp खोलते समय उस समय के रेट संदेश में जुड़ेंगे।";
+      });
+    }
+    var enableNoticeBtnEl = document.getElementById("enableScheduleNoticeBtn");
+    if (enableNoticeBtnEl) enableNoticeBtnEl.addEventListener("click", enableScheduleNotifications);
+
+    var schedCustEl = document.getElementById("scheduleCustomer");
+    if (schedCustEl) {
+      schedCustEl.addEventListener("change", function () {
+        var selected = customersData[Number(this.value)];
+        var phoneField = document.getElementById("schedulePhone");
+        if (selected && phoneField) {
+          phoneField.value = String(selected.phone || "").replace(/\D/g, "");
+        }
+      });
+    }
+    var schedListEl = document.getElementById("scheduleList");
+    if (schedListEl) schedListEl.addEventListener("click", handleWhatsAppScheduleListClick);
+
+    setTodayDate();
+    loadSavedSettings();
+    hariomRefreshRates(false);
+    setScheduleDefaultDateTime();
+    fillScheduleCustomerOptions();
+    checkDueWhatsAppSchedules();
+    window.setInterval(checkDueWhatsAppSchedules, 10000);
+    window.setInterval(function () {
+      if (!document.hidden) fetchLiveComex(false);
+    }, 180000);
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        setTodayDate();
+        checkDueWhatsAppSchedules();
+      }
+    });
+    window.addEventListener("pageshow", function () {
+      setTodayDate();
+      checkDueWhatsAppSchedules();
+    });
+
+    if (getStorage("hariom_cust_name") && getStorage("hariom_cust_phone")) {
+      hideGate();
+    } else {
+      showGate();
+    }
+    fetchLiveComex(false);
+  </script>
+</body>
+</html>
