@@ -1,4 +1,4 @@
-<!-- deploy v21 -->
+<!-- deploy v22 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -516,6 +516,7 @@
     const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwln4EdDCAcTMaykQPE6hA02yDzoYBhzgswlI7W84f9iN_0Rg4j-iKSg0vzCdMfD2FG/exec";
     const LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
     const TROY_OZ = 31.1035;
+    const CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
     let customersData = [];
 
     function setStorage(key, val) {
@@ -600,13 +601,13 @@
 
     function loadSavedSettings() {
       try {
-        if (getStorage("hoj_gold_v3")) document.getElementById("comexGold").value = getStorage("hoj_gold_v3");
-        if (getStorage("hoj_silver_v3")) document.getElementById("comexSilver").value = getStorage("hoj_silver_v3");
-        if (getStorage("hoj_inr_v3")) document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
-        if (getStorage("hoj_gduty_v3")) document.getElementById("goldDutyPct").value = getStorage("hoj_gduty_v3");
-        if (getStorage("hoj_sduty_v3")) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
-        if (getStorage("hoj_gprem_v3")) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
-        if (getStorage("hoj_sprem_v3")) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
+        if (getStorage("hoj_gold_v3") !== null) document.getElementById("comexGold").value = getStorage("hoj_gold_v3");
+        if (getStorage("hoj_silver_v3") !== null) document.getElementById("comexSilver").value = getStorage("hoj_silver_v3");
+        if (getStorage("hoj_inr_v3") !== null) document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
+        if (getStorage("hoj_gduty_v3") !== null) document.getElementById("goldDutyPct").value = getStorage("hoj_gduty_v3");
+        if (getStorage("hoj_sduty_v3") !== null) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
+        if (getStorage("hoj_gprem_v3") !== null) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
+        if (getStorage("hoj_sprem_v3") !== null) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
         if (getStorage("hoj_gst_v3") !== null) {
           document.getElementById("gstToggle").checked = getStorage("hoj_gst_v3") === "true";
         }
@@ -625,13 +626,13 @@
         const gstChecked = document.getElementById("gstToggle").checked;
         const gstMult = gstChecked ? 1.03 : 1;
 
-        setStorage("hoj_gold_v3", goldOz);
-        setStorage("hoj_silver_v3", silverOz);
-        setStorage("hoj_inr_v3", inr);
-        setStorage("hoj_gduty_v3", gDutyPct);
-        setStorage("hoj_sduty_v3", sDutyPct);
-        setStorage("hoj_gprem_v3", gPrem);
-        setStorage("hoj_sprem_v3", sPrem);
+        setStorage("hoj_gold_v3", String(goldOz));
+        setStorage("hoj_silver_v3", String(silverOz));
+        setStorage("hoj_inr_v3", String(inr));
+        setStorage("hoj_gduty_v3", String(gDutyPct));
+        setStorage("hoj_sduty_v3", String(sDutyPct));
+        setStorage("hoj_gprem_v3", String(gPrem));
+        setStorage("hoj_sprem_v3", String(sPrem));
         setStorage("hoj_gst_v3", String(gstChecked));
 
         setText("tickerGold", "$" + goldOz.toFixed(2));
@@ -861,10 +862,13 @@
       if (current && customersData[Number(current)]) select.value = current;
     }
 
-    function renderCustomers(list) {
+    function renderCustomers(list, persistCache) {
       const container = document.getElementById("customerList");
       const countEl = document.getElementById("custCount");
       customersData = Array.isArray(list) ? list : [];
+      if (persistCache !== false) {
+        try { setStorage(CUSTOMER_CACHE_KEY, JSON.stringify(customersData)); } catch (e) {}
+      }
       if (countEl) countEl.textContent = String(customersData.length);
       fillScheduleCustomerOptions();
       if (!container) return;
@@ -906,8 +910,15 @@
           redirect: "follow"
         });
         const data = await res.json();
-        renderCustomers(normalizeCustomerList(data));
+        renderCustomers(normalizeCustomerList(data), true);
       } catch (err) {
+        try {
+          const cached = JSON.parse(getStorage(CUSTOMER_CACHE_KEY) || "[]");
+          if (Array.isArray(cached) && cached.length) {
+            renderCustomers(cached, false);
+            return;
+          }
+        } catch (e) {}
         if (container) {
           container.innerHTML = '<p style="color:#fca5a5;text-align:center;padding:12px;">Sync failed</p>';
         }
@@ -1171,22 +1182,42 @@
       });
     }
 
-    document.getElementById("custPhone").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") hariomRegister();
-    });
-    document.getElementById("scheduleWhatsAppBtn").addEventListener("click", addWhatsAppSchedule);
-    document.getElementById("insertRateMessageBtn").addEventListener("click", function () {
-      const box = document.getElementById("scheduleMessage");
-      const marker = "{{TODAY_RATES}}";
-      if (!box.value.includes(marker)) box.value = box.value.trim() + (box.value.trim() ? "\n\n" : "") + marker;
-      document.getElementById("scheduleNotice").innerText = "समय होने पर WhatsApp खोलते समय उस समय के रेट संदेश में जुड़ेंगे।";
-    });
-    document.getElementById("enableScheduleNoticeBtn").addEventListener("click", enableScheduleNotifications);
-    document.getElementById("scheduleCustomer").addEventListener("change", function () {
-      const selected = customersData[Number(this.value)];
-      if (selected) document.getElementById("schedulePhone").value = String(selected.phone || "").replace(/\D/g, "");
-    });
-    document.getElementById("scheduleList").addEventListener("click", handleWhatsAppScheduleListClick);
+    const custPhoneEl = document.getElementById("custPhone");
+    if (custPhoneEl) {
+      custPhoneEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") hariomRegister();
+      });
+    }
+    const schedBtnEl = document.getElementById("scheduleWhatsAppBtn");
+    if (schedBtnEl) schedBtnEl.addEventListener("click", addWhatsAppSchedule);
+
+    const insertRateBtnEl = document.getElementById("insertRateMessageBtn");
+    if (insertRateBtnEl) {
+      insertRateBtnEl.addEventListener("click", function () {
+        const box = document.getElementById("scheduleMessage");
+        const marker = "{{TODAY_RATES}}";
+        if (box && !box.value.includes(marker)) {
+          box.value = box.value.trim() + (box.value.trim() ? "\n\n" : "") + marker;
+        }
+        const notice = document.getElementById("scheduleNotice");
+        if (notice) notice.innerText = "समय होने पर WhatsApp खोलते समय उस समय के रेट संदेश में जुड़ेंगे।";
+      });
+    }
+    const enableNoticeBtnEl = document.getElementById("enableScheduleNoticeBtn");
+    if (enableNoticeBtnEl) enableNoticeBtnEl.addEventListener("click", enableScheduleNotifications);
+
+    const schedCustEl = document.getElementById("scheduleCustomer");
+    if (schedCustEl) {
+      schedCustEl.addEventListener("change", function () {
+        const selected = customersData[Number(this.value)];
+        const phoneField = document.getElementById("schedulePhone");
+        if (selected && phoneField) {
+          phoneField.value = String(selected.phone || "").replace(/\D/g, "");
+        }
+      });
+    }
+    const schedListEl = document.getElementById("scheduleList");
+    if (schedListEl) schedListEl.addEventListener("click", handleWhatsAppScheduleListClick);
 
     setTodayDate();
     loadSavedSettings();
