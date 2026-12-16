@@ -1,4 +1,4 @@
-<!-- deploy v19 -->
+<!-- deploy v21 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -355,15 +355,6 @@
         <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
       </div>
 
-      <!-- Target % Calibrator -->
-      <div class="field-group" style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 12px; border: 1px solid rgba(245,158,11,0.25);">
-        <label class="field-label" for="targetPctInput">🎯 Target % (Spot 10g ke upar %)</label>
-        <div class="btn-row">
-          <input id="targetPctInput" type="number" step="0.01" value="0" placeholder="उदा. 0 या 1.5" />
-          <button type="button" id="applyTargetPctBtn" class="gold-btn" onclick="hariomCalibrateByPercent()" style="padding: 0 14px; border-radius: 10px; white-space: nowrap;">Apply</button>
-        </div>
-      </div>
-
       <div class="banner-row" style="background: rgba(0,0,0,0.35); padding: 10px; border-radius: 12px; margin-bottom: 12px;">
         <span style="font-size: 12px; color: #a7f3d0;">🔄 लाइव COMEX & USD/INR अपडेट करें</span>
         <button type="button" id="refreshAdminBtn" class="mini-btn" onclick="fetchLiveComex(true)" style="background: #059669; color: #fff; border: none;">Refresh Live</button>
@@ -616,39 +607,10 @@
         if (getStorage("hoj_sduty_v3")) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
         if (getStorage("hoj_gprem_v3")) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
         if (getStorage("hoj_sprem_v3")) document.getElementById("silverPrem").value = getStorage("hoj_sprem_v3");
-        if (getStorage("hoj_target_pct_v13")) document.getElementById("targetPctInput").value = getStorage("hoj_target_pct_v13");
         if (getStorage("hoj_gst_v3") !== null) {
           document.getElementById("gstToggle").checked = getStorage("hoj_gst_v3") === "true";
         }
       } catch (e) {}
-    }
-
-    function applyTargetPercent(pctValue) {
-      const pct = parseFloat(pctValue);
-      if (!Number.isFinite(pct)) return;
-      const goldOz = parseFloat(document.getElementById("comexGold").value) || 0;
-      const inr = parseFloat(document.getElementById("usdinr").value) || 0;
-      const gDutyPct = parseFloat(document.getElementById("goldDutyPct").value) || 0;
-
-      const rawSpot10g = ((goldOz * inr) / TROY_OZ) * 10;
-      const targetBase10g = rawSpot10g * (1 + pct / 100);
-      const dutyPart10g = rawSpot10g * (1 + gDutyPct / 100);
-      const newPrem = Math.round((targetBase10g - dutyPart10g) * 100) / 100;
-
-      document.getElementById("goldPrem").value = newPrem;
-      setStorage("hoj_gprem_v3", newPrem);
-      setStorage("hoj_target_pct_v13", String(pct));
-      hariomRefreshRates();
-    }
-
-    function hariomCalibrateByPercent() {
-      const pctInput = document.getElementById("targetPctInput");
-      const pct = parseFloat(pctInput ? pctInput.value : "");
-      if (!Number.isFinite(pct)) {
-        alert("कृपया सही Target % डालें");
-        return;
-      }
-      applyTargetPercent(pct);
     }
 
     function hariomRefreshRates() {
@@ -746,12 +708,7 @@
         }
       } catch (e) {}
 
-      const savedPct = getStorage("hoj_target_pct_v13");
-      if (savedPct !== null && savedPct !== "") {
-        applyTargetPercent(savedPct);
-      } else {
-        hariomRefreshRates();
-      }
+      hariomRefreshRates();
       if (btnEl) btnEl.textContent = "📡 Live";
       isFetchingLive = false;
 
@@ -1233,12 +1190,7 @@
 
     setTodayDate();
     loadSavedSettings();
-    const initPct = getStorage("hoj_target_pct_v13");
-    if (initPct !== null && initPct !== "") {
-      applyTargetPercent(initPct);
-    } else {
-      hariomRefreshRates();
-    }
+    hariomRefreshRates();
     setScheduleDefaultDateTime();
     fillScheduleCustomerOptions();
     checkDueWhatsAppSchedules();
