@@ -1,4 +1,4 @@
-<!-- deploy v23 -->
+<!-- deploy v24 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -25,6 +25,8 @@
     }
     .hidden { display: none !important; }
     .gold-card {
+      position: relative;
+      z-index: 1;
       background: rgba(255, 248, 231, 0.06);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -154,10 +156,11 @@
     .unlock-btn { width: 50%; padding: 10px; border-radius: 12px; font-size: 13px; }
 
     header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(26, 11, 5, 0.94);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+      position: sticky; top: 0; z-index: 50;
+      background: #1a0b05;
+      border-bottom: 1px solid rgba(245, 158, 11, 0.28);
       padding: 10px 16px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
     }
     .header-inner { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
     .brand-wrap { display: flex; align-items: center; gap: 10px; }
@@ -168,7 +171,7 @@
     .mini-btn { padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .live-btn { background: rgba(16, 185, 129, 0.2); border: 1px solid rgba(52, 211, 153, 0.4); color: #6ee7b7; }
     .admin-btn { background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.4); color: #fcd34d; }
-    main { max-width: 520px; margin: 0 auto; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px; }
+    main { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 14px; }
     .banner-row { display: flex; align-items: center; justify-content: space-between; }
     .gst-box {
       display: flex; align-items: center; gap: 7px;
@@ -345,11 +348,11 @@
         <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
       </div>
 
-      <!-- Admin 999 & 995 Rate Box (999 sirf Admin mein) -->
+      <!-- Admin 24K Gold Rate Summary Box -->
       <div class="admin-24k-box">
         <div>
           <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">👑 Admin 24K Gold Rate (999 • 10g)</p>
-          <p style="font-size: 11px; color: rgba(254,243,199,0.85); margin-top: 2px;">995 BIS (10g): <span id="admin995_10g" style="color:#6ee7b7;font-weight:700;">₹0</span> • 999 (1g): <span id="admin24k_1g">₹0</span></p>
+          <p style="font-size: 11px; color: rgba(254,243,199,0.85); margin-top: 2px;">995 BIS (10g): <span id="admin995_10g" style="color:#6ee7b7;font-weight:700;">₹0</span> • 24K (1g): <span id="admin24k_1g">₹0</span></p>
           <p style="font-size: 11px; color: rgba(254,243,199,0.72); margin-top: 2px;">Base+Duty: <span id="admin24k_base">₹0</span> • GST: <span id="admin24k_gst">₹0</span></p>
         </div>
         <p id="admin24k_10g" style="font-size: 18px; font-weight: 800; color: #fff;">₹0</p>
@@ -455,7 +458,7 @@
       </div>
       <div class="rate-row">
         <div>
-          <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (995 BIS)</p>
+          <p style="font-weight: 700; color: #fcd34d; font-size: 14px;">24K Gold (999)</p>
           <p style="font-size: 11px; color: rgba(254,243,199,0.65); margin-top: 2px;">1 ग्राम: <span id="g995_1g">₹0</span></p>
         </div>
         <p id="g995_10g" style="font-size: 20px; font-weight: 800; color: #fff;">₹0</p>
@@ -639,22 +642,22 @@
         setText("tickerSilver", "$" + silverOz.toFixed(2));
         setText("tickerInr", "₹" + inr.toFixed(2));
 
-        // 995 base calculation (10g) — Customer main rate
+        // 24K (999) main rate (10g) — Customer & Admin dono jagah ek hi rate
         const g995Base10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
         const g995_10g = g995Base10g * gstMult;
-        // 999 rate — Sirf Admin Panel ke liye
-        const g24_10g = g995Base10g * (999 / 995) * gstMult;
-        const gGstAmt10g = g24_10g - (g995Base10g * (999 / 995));
-        const g22_10g = g995Base10g * (916 / 995) * gstMult;
-        const g18_10g = g995Base10g * (750 / 995) * gstMult;
-        const g14_10g = g995Base10g * (585 / 995) * gstMult;
+        const g24Base10g = g995Base10g * (999 / 995);
+        const g24_10g = g24Base10g * gstMult;
+        const gGstAmt10g = g24_10g - g24Base10g;
+        const g22_10g = g24Base10g * (916 / 999) * gstMult;
+        const g18_10g = g24Base10g * (750 / 999) * gstMult;
+        const g14_10g = g24Base10g * (585 / 999) * gstMult;
 
-        setText("g995_10g", formatINR(g995_10g));
-        setText("g995_1g", formatINR(g995_10g / 10));
+        setText("g995_10g", formatINR(g24_10g));
+        setText("g995_1g", formatINR(g24_10g / 10));
         setText("admin995_10g", formatINR(g995_10g));
         setText("admin24k_10g", formatINR(g24_10g));
         setText("admin24k_1g", formatINR(g24_10g / 10));
-        setText("admin24k_base", formatINR(g995Base10g));
+        setText("admin24k_base", formatINR(g24Base10g));
         setText("admin24k_gst", formatINR(gGstAmt10g));
         setText("g22_10g", formatINR(g22_10g));
         setText("g22_1g_sub", formatINR(g22_10g / 10));
@@ -952,12 +955,12 @@
     }
 
     function getRateWhatsAppMessage() {
-      const g995 = document.getElementById("g995_10g").textContent;
+      const g24 = document.getElementById("g995_10g").textContent;
       const g22 = document.getElementById("g22_10g").textContent;
       const s999 = document.getElementById("s999_kg").textContent;
       const gstLabel = document.getElementById("gstToggle").checked ? " (3% GST सहित)" : " (बिना GST)";
       return "*Hari ॐ Jewellers* - आज के सराफा भाव" + gstLabel + "\n" +
-        "24K Gold 995 BIS (10g): *" + g995 + "*\n" +
+        "24K Gold (10g): *" + g24 + "*\n" +
         "22K Gold 916 (10g): *" + g22 + "*\n" +
         "Silver 999 (1Kg): *" + s999 + "*\n" +
         "Vani Vihar, Adhoiwala, Dehradun - Hari ॐ जी";
@@ -1152,7 +1155,7 @@
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 44px sans-serif";
-      ctx.fillText("24K Gold 995 (10g): " + document.getElementById("g995_10g").textContent, 540, 600);
+      ctx.fillText("24K Gold (10g): " + document.getElementById("g995_10g").textContent, 540, 600);
       ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 720);
       ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 840);
 
