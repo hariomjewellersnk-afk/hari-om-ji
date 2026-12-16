@@ -1,4 +1,4 @@
-<!-- deploy v24 -->
+<!-- deploy v25 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -348,7 +348,6 @@
         <button type="button" id="lockPanelBtn" class="mini-btn" onclick="hariomLockAdmin()" style="background: rgba(239,68,68,0.2); color: #fca5a5; border: none;">Lock करें</button>
       </div>
 
-      <!-- Admin 24K Gold Rate Summary Box -->
       <div class="admin-24k-box">
         <div>
           <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">👑 Admin 24K Gold Rate (999 • 10g)</p>
@@ -642,7 +641,7 @@
         setText("tickerSilver", "$" + silverOz.toFixed(2));
         setText("tickerInr", "₹" + inr.toFixed(2));
 
-        // 24K (999) main rate (10g) — Customer & Admin dono jagah ek hi rate
+        // Ek hi 24K (999) rate dono jagah (Admin aur Main card) show hoga
         const g995Base10g = ((goldOz * inr) / TROY_OZ) * 10 * (1 + gDutyPct / 100) + gPrem;
         const g995_10g = g995Base10g * gstMult;
         const g24Base10g = g995Base10g * (999 / 995);
@@ -652,13 +651,17 @@
         const g18_10g = g24Base10g * (750 / 999) * gstMult;
         const g14_10g = g24Base10g * (585 / 999) * gstMult;
 
-        setText("g995_10g", formatINR(g24_10g));
-        setText("g995_1g", formatINR(g24_10g / 10));
+        const formatted24k10g = formatINR(g24_10g);
+        const formatted24k1g = formatINR(g24_10g / 10);
+
+        setText("g995_10g", formatted24k10g);
+        setText("g995_1g", formatted24k1g);
+        setText("admin24k_10g", formatted24k10g);
+        setText("admin24k_1g", formatted24k1g);
         setText("admin995_10g", formatINR(g995_10g));
-        setText("admin24k_10g", formatINR(g24_10g));
-        setText("admin24k_1g", formatINR(g24_10g / 10));
         setText("admin24k_base", formatINR(g24Base10g));
         setText("admin24k_gst", formatINR(gGstAmt10g));
+
         setText("g22_10g", formatINR(g22_10g));
         setText("g22_1g_sub", formatINR(g22_10g / 10));
         setText("g18_10g", formatINR(g18_10g));
@@ -686,32 +689,24 @@
       if (btnEl) btnEl.textContent = "⏳...";
       let updated = false;
 
-      try {
-        const fxRes = await fetch("https://open.er-api.com/v6/latest/USD");
-        const fxData = await fxRes.json();
-        if (fxData && fxData.rates && fxData.rates.INR) {
-          document.getElementById("usdinr").value = Number(fxData.rates.INR).toFixed(2);
-          updated = true;
-        }
-      } catch (e) {}
+      const [fxResult, goldResult, silverResult] = await Promise.allSettled([
+        fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }),
+        fetch("https://api.gold-api.com/price/XAU").then(function (r) { return r.json(); }),
+        fetch("https://api.gold-api.com/price/XAG").then(function (r) { return r.json(); })
+      ]);
 
-      try {
-        const goldRes = await fetch("https://api.gold-api.com/price/XAU");
-        const goldData = await goldRes.json();
-        if (goldData && goldData.price) {
-          document.getElementById("comexGold").value = parseFloat(goldData.price).toFixed(2);
-          updated = true;
-        }
-      } catch (e) {}
-
-      try {
-        const silverRes = await fetch("https://api.gold-api.com/price/XAG");
-        const silverData = await silverRes.json();
-        if (silverData && silverData.price) {
-          document.getElementById("comexSilver").value = parseFloat(silverData.price).toFixed(2);
-          updated = true;
-        }
-      } catch (e) {}
+      if (fxResult.status === "fulfilled" && fxResult.value && fxResult.value.rates && fxResult.value.rates.INR) {
+        document.getElementById("usdinr").value = Number(fxResult.value.rates.INR).toFixed(2);
+        updated = true;
+      }
+      if (goldResult.status === "fulfilled" && goldResult.value && goldResult.value.price) {
+        document.getElementById("comexGold").value = parseFloat(goldResult.value.price).toFixed(2);
+        updated = true;
+      }
+      if (silverResult.status === "fulfilled" && silverResult.value && silverResult.value.price) {
+        document.getElementById("comexSilver").value = parseFloat(silverResult.value.price).toFixed(2);
+        updated = true;
+      }
 
       hariomRefreshRates();
       if (btnEl) btnEl.textContent = "📡 Live";
