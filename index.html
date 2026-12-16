@@ -1,4 +1,4 @@
-<!-- deploy v22 -->
+<!-- deploy v23 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -676,6 +676,7 @@
     async function fetchLiveComex(manualClick) {
       if (isFetchingLive) return;
       isFetchingLive = true;
+      setTodayDate();
       const statusEl = document.getElementById("liveStatus");
       const btnEl = document.getElementById("liveBtn");
       if (statusEl) statusEl.textContent = "Updating Live...";
@@ -1178,7 +1179,9 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        navigator.serviceWorker.register("./sw.js").then(function (reg) {
+          if (reg && typeof reg.update === "function") reg.update().catch(function () {});
+        }).catch(function () {});
       });
     }
 
@@ -1231,10 +1234,12 @@
     }, 180000);
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
+        setTodayDate();
         checkDueWhatsAppSchedules();
       }
     });
     window.addEventListener("pageshow", function () {
+      setTodayDate();
       checkDueWhatsAppSchedules();
     });
 
