@@ -1,4 +1,4 @@
-<!-- deploy v29 -->
+<!-- deploy v30 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -607,9 +607,9 @@
 
     function applySettingsObject(s) {
       if (!s || typeof s !== "object") return;
-      if (s.gold !== undefined && s.gold !== null) document.getElementById("comexGold").value = s.gold;
-      if (s.silver !== undefined && s.silver !== null) document.getElementById("comexSilver").value = s.silver;
-      if (s.inr !== undefined && s.inr !== null) document.getElementById("usdinr").value = s.inr;
+      if (s.gold !== undefined && s.gold !== null && Number(s.gold) > 0) document.getElementById("comexGold").value = s.gold;
+      if (s.silver !== undefined && s.silver !== null && Number(s.silver) > 0) document.getElementById("comexSilver").value = s.silver;
+      if (s.inr !== undefined && s.inr !== null && Number(s.inr) > 0) document.getElementById("usdinr").value = s.inr;
       if (s.gduty !== undefined && s.gduty !== null) document.getElementById("goldDutyPct").value = s.gduty;
       if (s.sduty !== undefined && s.sduty !== null) document.getElementById("silverDutyPct").value = s.sduty;
       if (s.gprem !== undefined && s.gprem !== null) document.getElementById("goldPrem").value = s.gprem;
@@ -765,42 +765,45 @@
       if (statusEl) statusEl.textContent = "Updating Live...";
       if (btnEl) btnEl.textContent = "⏳...";
 
-      loadSettingsFromCloud().then(function () {
+      var fxP = fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }).catch(function () { return null; });
+      var goldP = fetch("https://api.gold-api.com/price/XAU").then(function (r) { return r.json(); }).catch(function () { return null; });
+      var silverP = fetch("https://api.gold-api.com/price/XAG").then(function (r) { return r.json(); }).catch(function () { return null; });
+
+      Promise.all([fxP, goldP, silverP]).then(function (results) {
+        var fxVal = results[0];
+        var goldVal = results[1];
+        var silverVal = results[2];
         var updated = false;
-        var fxP = fetch("https://open.er-api.com/v6/latest/USD").then(function (r) { return r.json(); }).catch(function () { return null; });
-        var goldP = fetch("https://api.gold-api.com/price/XAU").then(function (r) { return r.json(); }).catch(function () { return null; });
-        var silverP = fetch("https://api.gold-api.com/price/XAG").then(function (r) { return r.json(); }).catch(function () { return null; });
 
-        Promise.all([fxP, goldP, silverP]).then(function (results) {
-          var fxVal = results[0];
-          var goldVal = results[1];
-          var silverVal = results[2];
+        if (fxVal && fxVal.rates && fxVal.rates.INR) {
+          document.getElementById("usdinr").value = Number(fxVal.rates.INR).toFixed(2);
+          updated = true;
+        }
+        if (goldVal && goldVal.price) {
+          document.getElementById("comexGold").value = parseFloat(goldVal.price).toFixed(2);
+          updated = true;
+        }
+        if (silverVal && silverVal.price) {
+          document.getElementById("comexSilver").value = parseFloat(silverVal.price).toFixed(2);
+          updated = true;
+        }
 
-          if (fxVal && fxVal.rates && fxVal.rates.INR) {
-            document.getElementById("usdinr").value = Number(fxVal.rates.INR).toFixed(2);
-            updated = true;
-          }
-          if (goldVal && goldVal.price) {
-            document.getElementById("comexGold").value = parseFloat(goldVal.price).toFixed(2);
-            updated = true;
-          }
-          if (silverVal && silverVal.price) {
-            document.getElementById("comexSilver").value = parseFloat(silverVal.price).toFixed(2);
-            updated = true;
-          }
-
-          hariomRefreshRates(document.body.className.indexOf("admin-unlocked") !== -1);
+        if (updated) {
+          hariomRefreshRates(true);
           if (btnEl) btnEl.textContent = "📡 Live";
           isFetchingLive = false;
+          var nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+          if (statusEl) statusEl.textContent = "Auto Live (" + nowTime + ")";
+          if (manualClick) alert("✅ लाइव बुलियन से 22K Gold और Silver 999 रेट अपने आप अपडेट हो गए हैं!");
+          return;
+        }
 
-          if (updated) {
-            var nowTime = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
-            if (statusEl) statusEl.textContent = "Live (" + nowTime + ")";
-            if (manualClick) alert("✅ लाइव COMEX Gold, Silver और USD/INR रेट अपडेट हो गए हैं!");
-          } else {
-            if (statusEl) statusEl.textContent = "Synced Rates";
-            if (manualClick) alert("लाइव सर्वर व्यस्त है, सेव किए गए रेट दिखाए जा रहे हैं।");
-          }
+        loadSettingsFromCloud().then(function (loaded) {
+          hariomRefreshRates(false);
+          if (btnEl) btnEl.textContent = "📡 Live";
+          isFetchingLive = false;
+          if (statusEl) statusEl.textContent = loaded ? "Synced Rates" : "Saved Rates";
+          if (manualClick) alert("लाइव सर्वर व्यस्त है, सेव किए गए रेट दिखाए जा रहे हैं।");
         });
       });
     }
