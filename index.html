@@ -1,4 +1,4 @@
-<!-- deploy v33 -->
+<!-- deploy v34 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -584,7 +584,7 @@
         </label>
 
         <div class="rap-box">
-          <div id="rap4CsSummary" class="c4-summary">Round • 1.00 ct (100 सेंट) • G / VS1 • Excellent (3EX) • GIA</div>
+          <div id="rap4CsSummary" class="c4-summary">Round • 1.00 ct (100 सेंट) • G / VS1 • Excellent (3EX) • GIA [Sheet Rate]</div>
           <div class="rap-row">
             <span>Rap बेस रेट (प्रति कैरेट):</span>
             <strong id="rapBaseUsd">$7,000</strong>
@@ -741,6 +741,7 @@
     var CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
     var customersData = [];
     var rapoSheetRates = [];
+    var lastRapMatchType = "sheet";
     var cloudSaveTimer = null;
     var isFetchingLive = false;
 
@@ -912,24 +913,79 @@
         }).catch(function () {});
     }
 
+    function getApproxDiamondFactor(shape, carat, color, clarity) {
+      var shapeF = {
+        "round": 1.00,
+        "pear / fancy": 0.83,
+        "oval": 0.88,
+        "princess": 0.80,
+        "emerald": 0.78
+      };
+      var colorF = {
+        "D": 1.32, "E": 1.22, "F": 1.12, "G": 1.00,
+        "H": 0.88, "I": 0.78, "J": 0.68, "K": 0.56,
+        "L": 0.48, "M": 0.41, "N-Z": 0.30
+      };
+      var clarityF = {
+        "FL": 1.48, "IF": 1.38, "VVS1": 1.26, "VVS2": 1.15,
+        "VS1": 1.00, "VS2": 0.90, "SI1": 0.76, "SI2": 0.63,
+        "I1": 0.48, "I2": 0.36, "I3": 0.25
+      };
+
+      var ctF = 1.00;
+      if (carat < 0.30) ctF = 0.28;
+      else if (carat < 0.40) ctF = 0.32;
+      else if (carat < 0.50) ctF = 0.42;
+      else if (carat < 0.70) ctF = 0.54;
+      else if (carat < 0.90) ctF = 0.68;
+      else if (carat < 1.00) ctF = 0.80;
+      else if (carat < 1.50) ctF = 1.00;
+      else if (carat < 2.00) ctF = 1.32;
+      else if (carat < 3.00) ctF = 1.75;
+      else ctF = 2.25;
+
+      var sKey = String(shape || "round").trim().toLowerCase();
+      var cKey = String(color || "G").trim().toUpperCase();
+      var clKey = String(clarity || "VS1").trim().toUpperCase();
+
+      return (shapeF[sKey] || 1.00) * ctF * (colorF[cKey] || 1.00) * (clarityF[clKey] || 1.00);
+    }
+
     function hariomAutoFillRapCode() {
-      if (!rapoSheetRates.length) {
-        hariomCalcRapo();
-        return;
-      }
-      var shape = (document.getElementById("rapShape").value || "").trim();
+      var shape = (document.getElementById("rapShape").value || "").trim().toLowerCase();
       var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
       var color = (document.getElementById("rapColor").value || "").trim().toUpperCase();
       var clarity = (document.getElementById("rapClarity").value || "").trim().toUpperCase();
 
+      var exactRow = null;
+      var baseRef = 70;
+
       for (var i = 0; i < rapoSheetRates.length; i++) {
         var row = rapoSheetRates[i];
-        if (row.shape === shape && row.color === color && row.clarity === clarity &&
+        var rowShape = String(row.shape || "").trim().toLowerCase();
+        if (rowShape === "round" && row.color === "G" && row.clarity === "VS1" &&
+            row.minCt <= 1 && row.maxCt >= 1 && row.rapCode > 0) {
+          baseRef = Number(row.rapCode);
+        }
+        var shapeMatch = rowShape === shape ||
+          (shape.indexOf("pear") !== -1 && rowShape.indexOf("pear") !== -1);
+        if (shapeMatch && row.color === color && row.clarity === clarity &&
             carat >= row.minCt && carat <= row.maxCt) {
-          document.getElementById("rapCode").value = row.rapCode;
+          exactRow = row;
           break;
         }
       }
+
+      if (exactRow) {
+        document.getElementById("rapCode").value = exactRow.rapCode;
+        lastRapMatchType = "sheet";
+      } else {
+        var estCode = baseRef * getApproxDiamondFactor(shape, carat, color, clarity);
+        estCode = Math.max(1, Math.round(estCode * 2) / 2);
+        document.getElementById("rapCode").value = estCode;
+        lastRapMatchType = "estimate";
+      }
+
       hariomCalcRapo();
     }
 
@@ -946,7 +1002,8 @@
       else if (lab === "Non-Certified") extra += 15;
 
       var highColor = ["D", "E", "F", "G", "H"].indexOf(color) !== -1;
-      if (fluoro === "Medium") extra += highColor ? 3 : 0;
+      if (fluoro === "Faint") extra += highColor ? 1 : 0.5;
+      else if (fluoro === "Medium") extra += highColor ? 3 : 1;
       else if (fluoro === "Strong Blue") extra += highColor ? 8 : 2;
       else if (fluoro === "Very Strong Blue") extra += highColor ? 15 : 5;
 
@@ -982,9 +1039,10 @@
       var finalInr = baseInr + gstInr;
       var perCtInr = carat > 0 ? finalInr / carat : 0;
 
+      var tag = lastRapMatchType === "sheet" ? " [Sheet Rate]" : " [अनुमानित]";
       var fluoroTxt = fluoro !== "None" ? " • Fluoro: " + fluoro : "";
       var gradeTxt = gradeBack > 0 ? " • ग्रेड कटौती: -" + gradeBack + "%" : "";
-      setText("rap4CsSummary", shape + " • " + carat.toFixed(2) + " ct (" + cents + " सेंट) • " + color + " / " + clarity + " • " + cut + " • " + lab + fluoroTxt + gradeTxt);
+      setText("rap4CsSummary", shape + " • " + carat.toFixed(2) + " ct (" + cents + " सेंट) • " + color + " / " + clarity + " • " + cut + " • " + lab + fluoroTxt + gradeTxt + tag);
       setText("rapBaseUsd", formatUSD(baseUsdPerCt));
       setText("rapNetUsd", formatUSD(netUsdPerCt));
       setText("rapTotalUsd", formatUSD(totalUsd));
@@ -1006,17 +1064,20 @@
       var rapCode = parseFloat(document.getElementById("rapCode").value) || 0;
       var discMode = document.getElementById("rapDiscMode").value === "plus" ? "+" : "-";
       var discVal = parseFloat(document.getElementById("rapDiscVal").value) || 0;
+      var gradeBack = getExtraGradeBackPct(cut, lab, fluoro, color);
       var inrRate = parseFloat(document.getElementById("rapInr").value) || 0;
       var gstText = document.getElementById("rapGstToggle").checked ? "3% GST सहित" : "बिना GST";
       var finalInr = document.getElementById("rapFinalInr").textContent;
       var perCtInr = document.getElementById("rapPerCtInr").textContent;
       var totalUsd = document.getElementById("rapTotalUsd").textContent;
+      var rateNote = lastRapMatchType === "sheet" ? "" : " (अनुमानित)";
+      var gradeLine = gradeBack > 0 ? "\nGrade Adj: -" + gradeBack + "%" : "";
 
-      var msg = "*Hari ॐ Jewellers* - Diamond 4Cs & Rapo Quote\n" +
+      var msg = "*Hari ॐ Jewellers* - Diamond 4Cs & Rapo Quote" + rateNote + "\n" +
         "Shape: " + shape + " | Weight: " + carat.toFixed(2) + " ct (" + cents + " cents)\n" +
         "4Cs: Color *" + color + "* | Clarity *" + clarity + "* | Cut *" + cut + "*\n" +
         "Lab: *" + lab + "* | Fluorescence: " + fluoro + "\n" +
-        "Rap Code: " + rapCode + " (" + discMode + discVal + "%)\n" +
+        "Rap Code: " + rapCode + " (" + discMode + discVal + "%)" + gradeLine + "\n" +
         "Total USD: " + totalUsd + " (@ ₹" + inrRate.toFixed(2) + "/$)\n" +
         "Rate/ct: " + perCtInr + "\n" +
         "*Final Rate (" + gstText + "): " + finalInr + "*\n" +
