@@ -1,4 +1,4 @@
-<!-- deploy v30 -->
+<!-- deploy v31 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -123,6 +123,42 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .rap-box {
+      background: rgba(15, 23, 42, 0.48);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .rap-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e2e8f0;
+      padding: 4px 0;
+    }
+    .rap-final {
+      border-top: 1px solid rgba(245, 158, 11, 0.35);
+      margin-top: 6px;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rap-inline {
+      display: flex;
+      gap: 6px;
+    }
+    .rap-inline select {
+      width: 44%;
+      padding: 10px 8px;
+      font-size: 13px;
+    }
+    .rap-inline input {
+      width: 56%;
     }
 
     #regGate {
@@ -401,6 +437,86 @@
         </div>
       </div>
 
+      <!-- NEW: Rapaport (Rapo) Diamond Rate Calculator (Admin Only) -->
+      <div style="border-top: 1px solid rgba(245, 158, 11, 0.25); padding-top: 12px; margin-top: 8px; margin-bottom: 14px;">
+        <div class="banner-row" style="margin-bottom: 10px; gap: 8px;">
+          <h3 style="font-size: 13px; font-weight: 800; color: #e2e8f0;">💎 Rapaport (Rapo) डायमंड कैलकुलेटर</h3>
+          <button type="button" class="mini-btn live-btn" onclick="hariomSyncRapInr()">🔄 Live USD/INR</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapShape">शेप (Shape)</label>
+            <select id="rapShape" onchange="hariomCalcRapo()">
+              <option value="Round">Round (गोल)</option>
+              <option value="Pear / Fancy">Pear / Fancy Cut</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapCarat">कैरेट वज़न (ct)</label>
+            <input id="rapCarat" type="number" step="0.01" min="0" value="1.00" oninput="hariomCalcRapo()" />
+          </div>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapCode">Rap शीट अंक (70 = $7,000)</label>
+            <input id="rapCode" type="number" step="0.5" min="0" value="70" oninput="hariomCalcRapo()" />
+          </div>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapDiscVal">डिस्काउंट / प्रीमियम (%)</label>
+            <div class="rap-inline">
+              <select id="rapDiscMode" onchange="hariomCalcRapo()">
+                <option value="minus">- Back</option>
+                <option value="plus">+ Plus</option>
+              </select>
+              <input id="rapDiscVal" type="number" step="0.5" min="0" value="30" oninput="hariomCalcRapo()" />
+            </div>
+          </div>
+          <div class="field-group" style="margin-bottom: 8px;">
+            <label class="field-label" for="rapInr">USD to INR (₹)</label>
+            <input id="rapInr" type="number" step="0.01" min="0" value="92.06" oninput="hariomCalcRapo()" />
+          </div>
+          <div class="field-group" style="margin-bottom: 8px; display: flex; align-items: flex-end;">
+            <label class="gst-box" style="width: 100%; justify-content: center; padding: 10px 8px;">
+              <input type="checkbox" id="rapGstToggle" checked onchange="hariomCalcRapo()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
+              <span style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="rap-box">
+          <div class="rap-row">
+            <span>Rap बेस रेट (प्रति कैरेट):</span>
+            <strong id="rapBaseUsd">$7,000</strong>
+          </div>
+          <div class="rap-row">
+            <span>डिस्काउंट के बाद (प्रति कैरेट):</span>
+            <strong id="rapNetUsd" style="color: #6ee7b7;">$4,900</strong>
+          </div>
+          <div class="rap-row">
+            <span>कुल हीरे की कीमत (USD):</span>
+            <strong id="rapTotalUsd">$4,900</strong>
+          </div>
+          <div class="rap-row">
+            <span>बेस कीमत (INR):</span>
+            <strong id="rapBaseInr">₹0</strong>
+          </div>
+          <div class="rap-row">
+            <span>3% GST राशि:</span>
+            <strong id="rapGstInr">₹0</strong>
+          </div>
+          <div class="rap-final">
+            <div>
+              <p style="font-size: 11px; color: #fcd34d; font-weight: 700;">💎 कुल फाइनल रेट (INR)</p>
+              <p style="font-size: 11px; color: #cbd5e1; margin-top: 2px;">प्रति कैरेट: <span id="rapPerCtInr">₹0</span>/ct</p>
+            </div>
+            <p id="rapFinalInr" style="font-size: 20px; font-weight: 800; color: #fff;">₹0</p>
+          </div>
+        </div>
+
+        <button type="button" class="action-btn wa-btn" style="padding: 11px; font-size: 13px;" onclick="hariomShareRapoWhatsApp()">
+          💬 WhatsApp पर डायमंड कोटेशन भेजें
+        </button>
+      </div>
+
       <div style="border-top: 1px solid rgba(245, 158, 11, 0.2); padding-top: 12px; margin-top: 6px;">
         <div class="banner-row" style="margin-bottom: 6px;">
           <h3 style="font-size: 12px; font-weight: 700; color: #fcd34d;">📋 रजिस्टर्ड ग्राहक (<span id="custCount">0</span>)</h3>
@@ -581,6 +697,10 @@
       return "₹" + Math.round(num || 0).toLocaleString("en-IN");
     }
 
+    function formatUSD(num) {
+      return "$" + Math.round(num || 0).toLocaleString("en-US");
+    }
+
     function escapeHtml(value) {
       return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
         return {
@@ -609,7 +729,11 @@
       if (!s || typeof s !== "object") return;
       if (s.gold !== undefined && s.gold !== null && Number(s.gold) > 0) document.getElementById("comexGold").value = s.gold;
       if (s.silver !== undefined && s.silver !== null && Number(s.silver) > 0) document.getElementById("comexSilver").value = s.silver;
-      if (s.inr !== undefined && s.inr !== null && Number(s.inr) > 0) document.getElementById("usdinr").value = s.inr;
+      if (s.inr !== undefined && s.inr !== null && Number(s.inr) > 0) {
+        document.getElementById("usdinr").value = s.inr;
+        var rapInrEl = document.getElementById("rapInr");
+        if (rapInrEl && !rapInrEl.dataset.manual) rapInrEl.value = s.inr;
+      }
       if (s.gduty !== undefined && s.gduty !== null) document.getElementById("goldDutyPct").value = s.gduty;
       if (s.sduty !== undefined && s.sduty !== null) document.getElementById("silverDutyPct").value = s.sduty;
       if (s.gprem !== undefined && s.gprem !== null) document.getElementById("goldPrem").value = s.gprem;
@@ -657,6 +781,65 @@
       };
     }
 
+    function hariomSyncRapInr() {
+      var liveInr = parseFloat(document.getElementById("usdinr").value) || 0;
+      var rapInrEl = document.getElementById("rapInr");
+      if (rapInrEl && liveInr > 0) {
+        rapInrEl.value = liveInr.toFixed(2);
+        rapInrEl.dataset.manual = "";
+      }
+      hariomCalcRapo();
+    }
+
+    function hariomCalcRapo() {
+      var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
+      var rapCode = parseFloat(document.getElementById("rapCode").value) || 0;
+      var discMode = document.getElementById("rapDiscMode").value || "minus";
+      var discVal = parseFloat(document.getElementById("rapDiscVal").value) || 0;
+      var inrRate = parseFloat(document.getElementById("rapInr").value) || parseFloat(document.getElementById("usdinr").value) || 0;
+      var includeGst = document.getElementById("rapGstToggle").checked;
+
+      var baseUsdPerCt = rapCode * 100;
+      var mult = discMode === "plus" ? (1 + discVal / 100) : (1 - discVal / 100);
+      if (mult < 0) mult = 0;
+      var netUsdPerCt = baseUsdPerCt * mult;
+      var totalUsd = netUsdPerCt * carat;
+      var baseInr = totalUsd * inrRate;
+      var gstInr = includeGst ? baseInr * 0.03 : 0;
+      var finalInr = baseInr + gstInr;
+      var perCtInr = carat > 0 ? finalInr / carat : 0;
+
+      setText("rapBaseUsd", formatUSD(baseUsdPerCt));
+      setText("rapNetUsd", formatUSD(netUsdPerCt));
+      setText("rapTotalUsd", formatUSD(totalUsd));
+      setText("rapBaseInr", formatINR(baseInr));
+      setText("rapGstInr", formatINR(gstInr));
+      setText("rapFinalInr", formatINR(finalInr));
+      setText("rapPerCtInr", formatINR(perCtInr));
+    }
+
+    function hariomShareRapoWhatsApp() {
+      var shape = document.getElementById("rapShape").value || "Round";
+      var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
+      var rapCode = parseFloat(document.getElementById("rapCode").value) || 0;
+      var discMode = document.getElementById("rapDiscMode").value === "plus" ? "+" : "-";
+      var discVal = parseFloat(document.getElementById("rapDiscVal").value) || 0;
+      var inrRate = parseFloat(document.getElementById("rapInr").value) || 0;
+      var gstText = document.getElementById("rapGstToggle").checked ? "3% GST सहित" : "बिना GST";
+      var finalInr = document.getElementById("rapFinalInr").textContent;
+      var perCtInr = document.getElementById("rapPerCtInr").textContent;
+      var totalUsd = document.getElementById("rapTotalUsd").textContent;
+
+      var msg = "*Hari ॐ Jewellers* - Diamond Rapo Quote\n" +
+        "Shape: " + shape + " | Weight: " + carat.toFixed(2) + " ct\n" +
+        "Rap Code: " + rapCode + " (" + discMode + discVal + "%)\n" +
+        "Total USD: " + totalUsd + " (@ ₹" + inrRate.toFixed(2) + "/$)\n" +
+        "Rate/ct: " + perCtInr + "\n" +
+        "*Final Rate (" + gstText + "): " + finalInr + "*\n" +
+        "Vani Vihar, Adhoiwala, Dehradun";
+      window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+    }
+
     function saveSettingsToCloud(showToast) {
       if (!GOOGLE_SCRIPT_URL) return;
       var payload = {
@@ -697,7 +880,10 @@
       try {
         if (getStorage("hoj_gold_v3") !== null) document.getElementById("comexGold").value = getStorage("hoj_gold_v3");
         if (getStorage("hoj_silver_v3") !== null) document.getElementById("comexSilver").value = getStorage("hoj_silver_v3");
-        if (getStorage("hoj_inr_v3") !== null) document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
+        if (getStorage("hoj_inr_v3") !== null) {
+          document.getElementById("usdinr").value = getStorage("hoj_inr_v3");
+          document.getElementById("rapInr").value = getStorage("hoj_inr_v3");
+        }
         if (getStorage("hoj_gduty_v3") !== null) document.getElementById("goldDutyPct").value = getStorage("hoj_gduty_v3");
         if (getStorage("hoj_sduty_v3") !== null) document.getElementById("silverDutyPct").value = getStorage("hoj_sduty_v3");
         if (getStorage("hoj_gprem_v3") !== null) document.getElementById("goldPrem").value = getStorage("hoj_gprem_v3");
@@ -747,6 +933,8 @@
         setText("s999_kg", formatINR(r.s999_kg));
         setText("s925_10g", formatINR(r.s925_10g));
 
+        hariomCalcRapo();
+
         if (syncToCloud && document.body.className.indexOf("admin-unlocked") !== -1) {
           clearTimeout(cloudSaveTimer);
           cloudSaveTimer = setTimeout(function () {
@@ -776,7 +964,10 @@
         var updated = false;
 
         if (fxVal && fxVal.rates && fxVal.rates.INR) {
-          document.getElementById("usdinr").value = Number(fxVal.rates.INR).toFixed(2);
+          var liveInr = Number(fxVal.rates.INR).toFixed(2);
+          document.getElementById("usdinr").value = liveInr;
+          var rapInrEl = document.getElementById("rapInr");
+          if (rapInrEl && !rapInrEl.dataset.manual) rapInrEl.value = liveInr;
           updated = true;
         }
         if (goldVal && goldVal.price) {
@@ -861,6 +1052,7 @@
       if (show) {
         panel.className = "gold-card";
         document.body.className = "admin-unlocked admin-date-only";
+        hariomCalcRapo();
       } else {
         panel.className = "hidden gold-card";
         document.body.className = "";
@@ -1293,6 +1485,12 @@
     if (custPhoneEl) {
       custPhoneEl.addEventListener("keydown", function (e) {
         if (e.key === "Enter") hariomRegister();
+      });
+    }
+    var rapInrInput = document.getElementById("rapInr");
+    if (rapInrInput) {
+      rapInrInput.addEventListener("input", function () {
+        this.dataset.manual = "1";
       });
     }
     var schedBtnEl = document.getElementById("scheduleWhatsAppBtn");
