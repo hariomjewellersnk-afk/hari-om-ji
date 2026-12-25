@@ -1,4 +1,4 @@
-<!-- deploy v31 -->
+<!-- deploy v32 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -160,6 +160,28 @@
     .rap-inline input {
       width: 56%;
     }
+    .c4-summary {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(251, 191, 36, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: #fde68a;
+      margin-bottom: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .c4-guide-box {
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 8px 0 10px;
+      font-size: 11px;
+      line-height: 1.55;
+      color: #fef3c7;
+    }
+    .c4-guide-box strong { color: #fcd34d; }
 
     #regGate {
       position: fixed;
@@ -437,11 +459,22 @@
         </div>
       </div>
 
-      <!-- NEW: Rapaport (Rapo) Diamond Rate Calculator (Admin Only) -->
+      <!-- Rapaport (Rapo) + 4Cs Diamond Rate Calculator (Admin Only) -->
       <div style="border-top: 1px solid rgba(245, 158, 11, 0.25); padding-top: 12px; margin-top: 8px; margin-bottom: 14px;">
-        <div class="banner-row" style="margin-bottom: 10px; gap: 8px;">
-          <h3 style="font-size: 13px; font-weight: 800; color: #e2e8f0;">💎 Rapaport (Rapo) डायमंड कैलकुलेटर</h3>
-          <button type="button" class="mini-btn live-btn" onclick="hariomSyncRapInr()">🔄 Live USD/INR</button>
+        <div class="banner-row" style="margin-bottom: 10px; gap: 6px; flex-wrap: wrap;">
+          <h3 style="font-size: 13px; font-weight: 800; color: #e2e8f0;">💎 Rapo + 4Cs डायमंड कैलकुलेटर</h3>
+          <div class="header-actions">
+            <button type="button" class="mini-btn admin-btn" onclick="hariomToggle4CsGuide()">📖 4Cs गाइड</button>
+            <button type="button" class="mini-btn live-btn" onclick="hariomSyncRapInr()">🔄 USD/INR</button>
+          </div>
+        </div>
+
+        <div id="c4GuideBox" class="c4-guide-box hidden">
+          <p><strong>1. Carat (वज़न):</strong> 1 कैरेट = 100 सेंट = 0.20 ग्राम। (0.50, 1.00, 1.50 ct पर बड़ा रेट उछाल)।</p>
+          <p style="margin-top:4px;"><strong>2. Color (रंग D–Z):</strong> <b>D–F</b> पूर्ण रंगहीन | <b>G–J</b> लगभग रंगहीन (बेस्ट वैल्यू) | <b>K–M</b> हल्का पीलापन | <b>N–Z</b> साफ़ पीलापन।</p>
+          <p style="margin-top:4px;"><strong>3. Clarity (10x शुद्धता):</strong> <b>FL/IF</b> बेदाग | <b>VVS1–VVS2</b> अति-सूक्ष्म दाग | <b>VS1–VS2</b> Eye-Clean | <b>SI1–SI2</b> हल्के दाग | <b>I1–I3</b> साफ़ दिखने वाले दाग।</p>
+          <p style="margin-top:4px;"><strong>4. Cut (चमक):</strong> <b>Excellent (3EX)</b> सर्वश्रेष्ठ चमक | <b>Very Good</b> | <b>Good</b> | <b>Fair/Poor</b>।</p>
+          <p style="margin-top:4px;"><strong>नोट:</strong> D–H कलर में Strong Blue Fluorescence होने पर बाज़ार में आमतौर पर 3%–15% अतिरिक्त कटौती लगती है।</p>
         </div>
 
         <div class="grid-2">
@@ -450,16 +483,85 @@
             <select id="rapShape" onchange="hariomCalcRapo()">
               <option value="Round">Round (गोल)</option>
               <option value="Pear / Fancy">Pear / Fancy Cut</option>
+              <option value="Oval">Oval Cut</option>
+              <option value="Princess">Princess Cut</option>
+              <option value="Emerald">Emerald Cut</option>
             </select>
           </div>
           <div class="field-group" style="margin-bottom: 10px;">
-            <label class="field-label" for="rapCarat">कैरेट वज़न (ct)</label>
+            <label class="field-label" for="rapCarat">कैरेट वज़न (Carat)</label>
             <input id="rapCarat" type="number" step="0.01" min="0" value="1.00" oninput="hariomCalcRapo()" />
+          </div>
+
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapColor">Color (रंग)</label>
+            <select id="rapColor" onchange="hariomCalcRapo()">
+              <option value="D">D (Colorless)</option>
+              <option value="E">E (Colorless)</option>
+              <option value="F">F (Colorless)</option>
+              <option value="G" selected>G (Near Colorless)</option>
+              <option value="H">H (Near Colorless)</option>
+              <option value="I">I (Near Colorless)</option>
+              <option value="J">J (Near Colorless)</option>
+              <option value="K">K (Faint)</option>
+              <option value="L">L (Faint)</option>
+              <option value="M">M (Faint)</option>
+              <option value="N-Z">N–Z (Light)</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapClarity">Clarity (शुद्धता)</label>
+            <select id="rapClarity" onchange="hariomCalcRapo()">
+              <option value="FL">FL (Flawless)</option>
+              <option value="IF">IF (Internally Flawless)</option>
+              <option value="VVS1">VVS1</option>
+              <option value="VVS2">VVS2</option>
+              <option value="VS1" selected>VS1 (Eye-Clean)</option>
+              <option value="VS2">VS2 (Eye-Clean)</option>
+              <option value="SI1">SI1</option>
+              <option value="SI2">SI2</option>
+              <option value="I1">I1</option>
+              <option value="I2">I2</option>
+              <option value="I3">I3</option>
+            </select>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapCut">Cut (कट ग्रेड)</label>
+            <select id="rapCut" onchange="hariomCalcRapo()">
+              <option value="Excellent (3EX)" selected>Excellent (3EX)</option>
+              <option value="Very Good">Very Good</option>
+              <option value="Good">Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Poor">Poor</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapLab">Lab / सर्टिफिकेट</label>
+            <select id="rapLab" onchange="hariomCalcRapo()">
+              <option value="GIA" selected>GIA</option>
+              <option value="IGI">IGI</option>
+              <option value="SGL">SGL</option>
+              <option value="HRD">HRD</option>
+              <option value="Non-Certified">Non-Certified</option>
+            </select>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 10px;">
+            <label class="field-label" for="rapFluoro">Fluorescence (चमक)</label>
+            <select id="rapFluoro" onchange="hariomCalcRapo()">
+              <option value="None" selected>None</option>
+              <option value="Faint">Faint</option>
+              <option value="Medium">Medium</option>
+              <option value="Strong Blue">Strong Blue</option>
+              <option value="Very Strong Blue">Very Strong Blue</option>
+            </select>
           </div>
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapCode">Rap शीट अंक (70 = $7,000)</label>
             <input id="rapCode" type="number" step="0.5" min="0" value="70" oninput="hariomCalcRapo()" />
           </div>
+
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapDiscVal">डिस्काउंट / प्रीमियम (%)</label>
             <div class="rap-inline">
@@ -470,19 +572,19 @@
               <input id="rapDiscVal" type="number" step="0.5" min="0" value="30" oninput="hariomCalcRapo()" />
             </div>
           </div>
-          <div class="field-group" style="margin-bottom: 8px;">
+          <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapInr">USD to INR (₹)</label>
             <input id="rapInr" type="number" step="0.01" min="0" value="92.06" oninput="hariomCalcRapo()" />
           </div>
-          <div class="field-group" style="margin-bottom: 8px; display: flex; align-items: flex-end;">
-            <label class="gst-box" style="width: 100%; justify-content: center; padding: 10px 8px;">
-              <input type="checkbox" id="rapGstToggle" checked onchange="hariomCalcRapo()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
-              <span style="font-weight: 600; color: #fde68a;">3% GST सहित</span>
-            </label>
-          </div>
         </div>
 
+        <label class="gst-box" style="width: 100%; justify-content: center; padding: 10px 8px; margin-bottom: 8px;">
+          <input type="checkbox" id="rapGstToggle" checked onchange="hariomCalcRapo()" style="width: 16px; height: 16px; accent-color: #f59e0b;" />
+          <span style="font-weight: 600; color: #fde68a;">डायमंड कीमत में 3% GST जोड़ें</span>
+        </label>
+
         <div class="rap-box">
+          <div id="rap4CsSummary" class="c4-summary">Round • 1.00 ct (100 सेंट) • G / VS1 • Excellent (3EX) • GIA</div>
           <div class="rap-row">
             <span>Rap बेस रेट (प्रति कैरेट):</span>
             <strong id="rapBaseUsd">$7,000</strong>
@@ -513,7 +615,7 @@
         </div>
 
         <button type="button" class="action-btn wa-btn" style="padding: 11px; font-size: 13px;" onclick="hariomShareRapoWhatsApp()">
-          💬 WhatsApp पर डायमंड कोटेशन भेजें
+          💬 WhatsApp पर 4Cs डायमंड कोटेशन भेजें
         </button>
       </div>
 
@@ -781,6 +883,11 @@
       };
     }
 
+    function hariomToggle4CsGuide() {
+      var box = document.getElementById("c4GuideBox");
+      if (box) box.classList.toggle("hidden");
+    }
+
     function hariomSyncRapInr() {
       var liveInr = parseFloat(document.getElementById("usdinr").value) || 0;
       var rapInrEl = document.getElementById("rapInr");
@@ -792,7 +899,15 @@
     }
 
     function hariomCalcRapo() {
+      var shape = document.getElementById("rapShape").value || "Round";
       var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
+      var cents = Math.round(carat * 100);
+      var color = document.getElementById("rapColor").value || "G";
+      var clarity = document.getElementById("rapClarity").value || "VS1";
+      var cut = document.getElementById("rapCut").value || "Excellent (3EX)";
+      var lab = document.getElementById("rapLab").value || "GIA";
+      var fluoro = document.getElementById("rapFluoro").value || "None";
+
       var rapCode = parseFloat(document.getElementById("rapCode").value) || 0;
       var discMode = document.getElementById("rapDiscMode").value || "minus";
       var discVal = parseFloat(document.getElementById("rapDiscVal").value) || 0;
@@ -809,6 +924,8 @@
       var finalInr = baseInr + gstInr;
       var perCtInr = carat > 0 ? finalInr / carat : 0;
 
+      var fluoroTxt = fluoro !== "None" ? " • Fluoro: " + fluoro : "";
+      setText("rap4CsSummary", shape + " • " + carat.toFixed(2) + " ct (" + cents + " सेंट) • " + color + " / " + clarity + " • " + cut + " • " + lab + fluoroTxt);
       setText("rapBaseUsd", formatUSD(baseUsdPerCt));
       setText("rapNetUsd", formatUSD(netUsdPerCt));
       setText("rapTotalUsd", formatUSD(totalUsd));
@@ -821,6 +938,12 @@
     function hariomShareRapoWhatsApp() {
       var shape = document.getElementById("rapShape").value || "Round";
       var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
+      var cents = Math.round(carat * 100);
+      var color = document.getElementById("rapColor").value || "G";
+      var clarity = document.getElementById("rapClarity").value || "VS1";
+      var cut = document.getElementById("rapCut").value || "Excellent (3EX)";
+      var lab = document.getElementById("rapLab").value || "GIA";
+      var fluoro = document.getElementById("rapFluoro").value || "None";
       var rapCode = parseFloat(document.getElementById("rapCode").value) || 0;
       var discMode = document.getElementById("rapDiscMode").value === "plus" ? "+" : "-";
       var discVal = parseFloat(document.getElementById("rapDiscVal").value) || 0;
@@ -830,8 +953,10 @@
       var perCtInr = document.getElementById("rapPerCtInr").textContent;
       var totalUsd = document.getElementById("rapTotalUsd").textContent;
 
-      var msg = "*Hari ॐ Jewellers* - Diamond Rapo Quote\n" +
-        "Shape: " + shape + " | Weight: " + carat.toFixed(2) + " ct\n" +
+      var msg = "*Hari ॐ Jewellers* - Diamond 4Cs & Rapo Quote\n" +
+        "Shape: " + shape + " | Weight: " + carat.toFixed(2) + " ct (" + cents + " cents)\n" +
+        "4Cs: Color *" + color + "* | Clarity *" + clarity + "* | Cut *" + cut + "*\n" +
+        "Lab: *" + lab + "* | Fluorescence: " + fluoro + "\n" +
         "Rap Code: " + rapCode + " (" + discMode + discVal + "%)\n" +
         "Total USD: " + totalUsd + " (@ ₹" + inrRate.toFixed(2) + "/$)\n" +
         "Rate/ct: " + perCtInr + "\n" +
