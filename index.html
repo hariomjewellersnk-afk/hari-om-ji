@@ -1,4 +1,4 @@
-<!-- deploy v32 -->
+<!-- deploy v33 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -480,7 +480,7 @@
         <div class="grid-2">
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapShape">शेप (Shape)</label>
-            <select id="rapShape" onchange="hariomCalcRapo()">
+            <select id="rapShape" onchange="hariomAutoFillRapCode()">
               <option value="Round">Round (गोल)</option>
               <option value="Pear / Fancy">Pear / Fancy Cut</option>
               <option value="Oval">Oval Cut</option>
@@ -490,12 +490,12 @@
           </div>
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapCarat">कैरेट वज़न (Carat)</label>
-            <input id="rapCarat" type="number" step="0.01" min="0" value="1.00" oninput="hariomCalcRapo()" />
+            <input id="rapCarat" type="number" step="0.01" min="0" value="1.00" oninput="hariomAutoFillRapCode()" />
           </div>
 
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapColor">Color (रंग)</label>
-            <select id="rapColor" onchange="hariomCalcRapo()">
+            <select id="rapColor" onchange="hariomAutoFillRapCode()">
               <option value="D">D (Colorless)</option>
               <option value="E">E (Colorless)</option>
               <option value="F">F (Colorless)</option>
@@ -511,7 +511,7 @@
           </div>
           <div class="field-group" style="margin-bottom: 10px;">
             <label class="field-label" for="rapClarity">Clarity (शुद्धता)</label>
-            <select id="rapClarity" onchange="hariomCalcRapo()">
+            <select id="rapClarity" onchange="hariomAutoFillRapCode()">
               <option value="FL">FL (Flawless)</option>
               <option value="IF">IF (Internally Flawless)</option>
               <option value="VVS1">VVS1</option>
@@ -740,6 +740,7 @@
     var TROY_OZ = 31.1035;
     var CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
     var customersData = [];
+    var rapoSheetRates = [];
     var cloudSaveTimer = null;
     var isFetchingLive = false;
 
@@ -898,6 +899,60 @@
       hariomCalcRapo();
     }
 
+    function hariomLoadRapoRates() {
+      if (!GOOGLE_SCRIPT_URL) return;
+      var sep = GOOGLE_SCRIPT_URL.indexOf("?") === -1 ? "?" : "&";
+      fetch(GOOGLE_SCRIPT_URL + sep + "action=getRapoRates&_t=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.status === "success" && Array.isArray(d.rates)) {
+            rapoSheetRates = d.rates;
+            hariomAutoFillRapCode();
+          }
+        }).catch(function () {});
+    }
+
+    function hariomAutoFillRapCode() {
+      if (!rapoSheetRates.length) {
+        hariomCalcRapo();
+        return;
+      }
+      var shape = (document.getElementById("rapShape").value || "").trim();
+      var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
+      var color = (document.getElementById("rapColor").value || "").trim().toUpperCase();
+      var clarity = (document.getElementById("rapClarity").value || "").trim().toUpperCase();
+
+      for (var i = 0; i < rapoSheetRates.length; i++) {
+        var row = rapoSheetRates[i];
+        if (row.shape === shape && row.color === color && row.clarity === clarity &&
+            carat >= row.minCt && carat <= row.maxCt) {
+          document.getElementById("rapCode").value = row.rapCode;
+          break;
+        }
+      }
+      hariomCalcRapo();
+    }
+
+    function getExtraGradeBackPct(cut, lab, fluoro, color) {
+      var extra = 0;
+      if (cut === "Very Good") extra += 4;
+      else if (cut === "Good") extra += 10;
+      else if (cut === "Fair") extra += 18;
+      else if (cut === "Poor") extra += 28;
+
+      if (lab === "IGI") extra += 4;
+      else if (lab === "HRD") extra += 5;
+      else if (lab === "SGL") extra += 10;
+      else if (lab === "Non-Certified") extra += 15;
+
+      var highColor = ["D", "E", "F", "G", "H"].indexOf(color) !== -1;
+      if (fluoro === "Medium") extra += highColor ? 3 : 0;
+      else if (fluoro === "Strong Blue") extra += highColor ? 8 : 2;
+      else if (fluoro === "Very Strong Blue") extra += highColor ? 15 : 5;
+
+      return extra;
+    }
+
     function hariomCalcRapo() {
       var shape = document.getElementById("rapShape").value || "Round";
       var carat = parseFloat(document.getElementById("rapCarat").value) || 0;
@@ -916,7 +971,10 @@
 
       var baseUsdPerCt = rapCode * 100;
       var mult = discMode === "plus" ? (1 + discVal / 100) : (1 - discVal / 100);
+      var gradeBack = getExtraGradeBackPct(cut, lab, fluoro, color);
+      mult = mult * (1 - gradeBack / 100);
       if (mult < 0) mult = 0;
+
       var netUsdPerCt = baseUsdPerCt * mult;
       var totalUsd = netUsdPerCt * carat;
       var baseInr = totalUsd * inrRate;
@@ -925,7 +983,8 @@
       var perCtInr = carat > 0 ? finalInr / carat : 0;
 
       var fluoroTxt = fluoro !== "None" ? " • Fluoro: " + fluoro : "";
-      setText("rap4CsSummary", shape + " • " + carat.toFixed(2) + " ct (" + cents + " सेंट) • " + color + " / " + clarity + " • " + cut + " • " + lab + fluoroTxt);
+      var gradeTxt = gradeBack > 0 ? " • ग्रेड कटौती: -" + gradeBack + "%" : "";
+      setText("rap4CsSummary", shape + " • " + carat.toFixed(2) + " ct (" + cents + " सेंट) • " + color + " / " + clarity + " • " + cut + " • " + lab + fluoroTxt + gradeTxt);
       setText("rapBaseUsd", formatUSD(baseUsdPerCt));
       setText("rapNetUsd", formatUSD(netUsdPerCt));
       setText("rapTotalUsd", formatUSD(totalUsd));
@@ -1177,6 +1236,7 @@
       if (show) {
         panel.className = "gold-card";
         document.body.className = "admin-unlocked admin-date-only";
+        hariomLoadRapoRates();
         hariomCalcRapo();
       } else {
         panel.className = "hidden gold-card";
@@ -1677,6 +1737,7 @@
       showGate();
     }
     fetchLiveComex(false);
+    hariomLoadRapoRates();
   </script>
 </body>
 </html>
