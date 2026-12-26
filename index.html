@@ -1,4 +1,4 @@
-<!-- deploy v39 -->
+<!-- deploy v40 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1843,108 +1843,192 @@
       ctx.closePath();
     }
 
+    function drawDiamondMotif(ctx, cx, cy, size, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - size);
+      ctx.lineTo(cx + size * 0.72, cy);
+      ctx.lineTo(cx, cy + size);
+      ctx.lineTo(cx - size * 0.72, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawOrnamentalDivider(ctx, cx, y, halfLen, goldGrad) {
+      ctx.save();
+      var leftGrad = ctx.createLinearGradient(cx - halfLen, y, cx - 28, y);
+      leftGrad.addColorStop(0, "rgba(212, 175, 55, 0)");
+      leftGrad.addColorStop(1, "rgba(249, 226, 156, 0.85)");
+      ctx.strokeStyle = leftGrad;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - halfLen, y);
+      ctx.lineTo(cx - 28, y);
+      ctx.stroke();
+
+      var rightGrad = ctx.createLinearGradient(cx + 28, y, cx + halfLen, y);
+      rightGrad.addColorStop(0, "rgba(249, 226, 156, 0.85)");
+      rightGrad.addColorStop(1, "rgba(212, 175, 55, 0)");
+      ctx.strokeStyle = rightGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx + 28, y);
+      ctx.lineTo(cx + halfLen, y);
+      ctx.stroke();
+
+      drawDiamondMotif(ctx, cx, y, 10, goldGrad);
+      drawDiamondMotif(ctx, cx - 18, y, 5, "rgba(249, 226, 156, 0.7)");
+      drawDiamondMotif(ctx, cx + 18, y, 5, "rgba(249, 226, 156, 0.7)");
+      ctx.restore();
+    }
+
+    function drawCornerFiligree(ctx, x, y, dx, dy, color) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y + dy * 58);
+      ctx.lineTo(x, y + dy * 14);
+      ctx.quadraticCurveTo(x, y, x + dx * 14, y);
+      ctx.lineTo(x + dx * 58, y);
+      ctx.stroke();
+
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(x + dx * 22, y + dy * 22, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawDiamondMotif(ctx, x + dx * 68, y, 5.5, color);
+      drawDiamondMotif(ctx, x, y + dy * 68, 5.5, color);
+      ctx.restore();
+    }
+
     function drawStoryContent(ctx, canvas, logoImg) {
       var W = canvas.width;
       var H = canvas.height;
       ctx.clearRect(0, 0, W, H);
 
-      // 1. Royal Dark Background Gradient
-      var bg = ctx.createRadialGradient(W / 2, 320, 80, W / 2, H / 2, 1300);
-      bg.addColorStop(0, "#3b1b0c");
-      bg.addColorStop(0.45, "#1f0d06");
-      bg.addColorStop(1, "#0e0502");
+      // 1. Royal Velvet Maroon-Espresso Background
+      var bg = ctx.createRadialGradient(W / 2, 260, 40, W / 2, H / 2, 1380);
+      bg.addColorStop(0, "#4a1c0e");
+      bg.addColorStop(0.28, "#2c1109");
+      bg.addColorStop(0.65, "#170804");
+      bg.addColorStop(1, "#090301");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // 2. Outer & Inner Gold Borders
-      var goldGrad = ctx.createLinearGradient(0, 0, W, H);
-      goldGrad.addColorStop(0, "#f9e29c");
-      goldGrad.addColorStop(0.5, "#d4af37");
-      goldGrad.addColorStop(1, "#aa7c11");
+      // Subtle Golden Ambient Glow behind logo & 22K highlight
+      var topGlow = ctx.createRadialGradient(W / 2, 200, 10, W / 2, 200, 340);
+      topGlow.addColorStop(0, "rgba(255, 215, 102, 0.24)");
+      topGlow.addColorStop(1, "rgba(255, 215, 102, 0)");
+      ctx.fillStyle = topGlow;
+      ctx.fillRect(0, 0, W, 560);
 
-      ctx.strokeStyle = goldGrad;
-      ctx.lineWidth = 8;
-      drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 36);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(249, 226, 156, 0.35)";
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 26);
-      ctx.stroke();
-
-      // 3. Logo with soft gold halo
-      if (logoImg) {
-        ctx.save();
+      // 2. Subtle Gold Dust / Sparkle Accents
+      var sparkles = [
+        [140, 190, 4, 0.45], [220, 310, 2.5, 0.35], [890, 175, 4.5, 0.5],
+        [940, 300, 2.5, 0.35], [120, 560, 3, 0.3], [965, 585, 3, 0.3],
+        [115, 1140, 3.5, 0.28], [960, 1155, 3, 0.28], [160, 1520, 2.5, 0.3],
+        [920, 1510, 3, 0.32], [200, 1810, 2.5, 0.25], [880, 1800, 2.5, 0.25]
+      ];
+      for (var i = 0; i < sparkles.length; i++) {
+        var sp = sparkles[i];
+        ctx.fillStyle = "rgba(255, 232, 163, " + sp[3] + ")";
         ctx.beginPath();
-        ctx.arc(W / 2, 195, 108, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(212, 175, 55, 0.14)";
+        ctx.arc(sp[0], sp[1], sp[2], 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "rgba(249, 226, 156, 0.55)";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.closePath();
-
-        ctx.drawImage(logoImg, W / 2 - 86, 109, 172, 172);
-        ctx.restore();
       }
 
-      // 4. Brand Header
+      // 3. Metallic Gold Gradient
+      var goldGrad = ctx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, "#fff2be");
+      goldGrad.addColorStop(0.28, "#f0c85a");
+      goldGrad.addColorStop(0.55, "#c9971c");
+      goldGrad.addColorStop(0.82, "#f7dc88");
+      goldGrad.addColorStop(1, "#9c6d0e");
+
+      // Triple Luxury Frame
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 9;
+      drawRoundedRect(ctx, 30, 30, W - 60, H - 60, 38);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.36)";
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 26);
+      ctx.stroke();
+
+      // Corner Filigree Ornaments
+      drawCornerFiligree(ctx, 74, 74, 1, 1, "#f7dc88");
+      drawCornerFiligree(ctx, W - 74, 74, -1, 1, "#f7dc88");
+      drawCornerFiligree(ctx, 74, H - 74, 1, -1, "#f7dc88");
+      drawCornerFiligree(ctx, W - 74, H - 74, -1, -1, "#f7dc88");
+
+      // 4. Royal Circular Logo Pedestal
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(W / 2, 198, 114, 0, Math.PI * 2);
+      var haloGrad = ctx.createRadialGradient(W / 2, 198, 60, W / 2, 198, 114);
+      haloGrad.addColorStop(0, "rgba(255, 244, 204, 0.16)");
+      haloGrad.addColorStop(1, "rgba(212, 175, 55, 0.08)");
+      ctx.fillStyle = haloGrad;
+      ctx.fill();
+      ctx.strokeStyle = goldGrad;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.closePath();
+
+      ctx.beginPath();
+      ctx.arc(W / 2, 198, 126, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.32)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.closePath();
+
+      if (logoImg) {
+        ctx.beginPath();
+        ctx.arc(W / 2, 198, 96, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(logoImg, W / 2 - 96, 102, 192, 192);
+      }
+      ctx.restore();
+
+      // 5. Royal Brand Title & Tagline
       ctx.textAlign = "center";
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.75)";
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 4;
       ctx.fillStyle = goldGrad;
-      ctx.font = "bold 70px sans-serif";
-      ctx.fillText("Hari ॐ Jewellers", W / 2, 365);
+      ctx.font = "bold 76px Georgia, 'Times New Roman', serif";
+      ctx.fillText("Hari ॐ Jewellers", W / 2, 400);
+      ctx.restore();
 
       ctx.fillStyle = "#fde68a";
-      ctx.font = "500 30px sans-serif";
-      ctx.fillText("PURE GOLD • SILVER • DIAMOND", W / 2, 418);
+      ctx.font = "600 26px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("BIS HALLMARK GOLD  •  SILVER  •  DIAMOND", W / 2, 448);
 
-      // 5. Date & GST Pill Badge
+      drawOrnamentalDivider(ctx, W / 2, 480, 310, goldGrad);
+
+      // 6. Date & GST Luxury Pill Badge
       var dateEl = document.getElementById("todayDate");
       var dateText = (dateEl && dateEl.textContent) ? dateEl.textContent : new Date().toLocaleDateString("hi-IN");
       var gstEl = document.getElementById("gstToggle");
       var gstText = (gstEl && gstEl.checked) ? "3% GST सहित" : "बिना GST";
 
-      drawRoundedRect(ctx, 130, 458, W - 260, 68, 34);
-      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      drawRoundedRect(ctx, 130, 506, W - 260, 68, 34);
+      ctx.fillStyle = "rgba(255, 240, 190, 0.11)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(249, 226, 156, 0.45)";
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.55)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.fillStyle = "#fff8e7";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText("📅 " + dateText + "  •  " + gstText, W / 2, 502);
+      ctx.font = "bold 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("📅  " + dateText + "   |   " + gstText, W / 2, 551);
 
-      // Helper for Gold Rate Cards
-      function drawRateCard(y, title, subtitle, price, isHighlight) {
-        drawRoundedRect(ctx, 90, y, W - 180, 155, 24);
-        ctx.fillStyle = isHighlight ? "rgba(212, 175, 55, 0.18)" : "rgba(255, 248, 231, 0.06)";
-        ctx.fill();
-        ctx.strokeStyle = isHighlight ? "#f5c542" : "rgba(212, 175, 55, 0.35)";
-        ctx.lineWidth = isHighlight ? 3 : 2;
-        ctx.stroke();
-
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#fcd34d";
-        ctx.font = "bold 38px sans-serif";
-        ctx.fillText(title, 135, y + 66);
-
-        ctx.fillStyle = "rgba(254, 243, 199, 0.78)";
-        ctx.font = "28px sans-serif";
-        ctx.fillText(subtitle, 135, y + 114);
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = isHighlight ? "#fff3b0" : "#ffffff";
-        ctx.font = "bold 56px sans-serif";
-        ctx.fillText(price, W - 135, y + 96);
-      }
-
-      // Section Heading: Gold
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#f9e29c";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText("✨  GOLD RATES (प्रति 10 ग्राम)  ✨", W / 2, 595);
-
+      // 7. Read Live Values
       var g24_10g = document.getElementById("g995_10g").textContent;
       var g24_1g = document.getElementById("g995_1g").textContent;
       var g22_10g = document.getElementById("g22_10g").textContent;
@@ -1954,80 +2038,146 @@
       var s999_kg = document.getElementById("s999_kg").textContent;
       var s925_10g = document.getElementById("s925_10g").textContent;
 
-      drawRateCard(625, "24K Gold (999)", "1 ग्राम: " + g24_1g, g24_10g, false);
-      drawRateCard(800, "22K Gold (916 हॉलमार्क)", "1 ग्राम: " + g22_1g, g22_10g, true);
-      drawRateCard(975, "18K Gold (750)", "1 ग्राम: " + g18_1g, g18_10g, false);
+      // Helper: Gold Rate Card
+      function drawGoldCard(y, badge, title, subtitle, price, isFeatured) {
+        ctx.save();
+        if (isFeatured) {
+          ctx.shadowColor = "rgba(245, 197, 66, 0.28)";
+          ctx.shadowBlur = 26;
+        }
+        drawRoundedRect(ctx, 88, y, W - 176, 152, 26);
+        var cardGrad = ctx.createLinearGradient(88, y, W - 88, y + 152);
+        if (isFeatured) {
+          cardGrad.addColorStop(0, "rgba(245, 197, 66, 0.27)");
+          cardGrad.addColorStop(0.5, "rgba(180, 128, 22, 0.16)");
+          cardGrad.addColorStop(1, "rgba(245, 197, 66, 0.22)");
+        } else {
+          cardGrad.addColorStop(0, "rgba(255, 248, 231, 0.09)");
+          cardGrad.addColorStop(1, "rgba(255, 248, 231, 0.03)");
+        }
+        ctx.fillStyle = cardGrad;
+        ctx.fill();
+        ctx.strokeStyle = isFeatured ? "#f7dc88" : "rgba(212, 175, 55, 0.42)";
+        ctx.lineWidth = isFeatured ? 3.5 : 2;
+        ctx.stroke();
+        ctx.restore();
 
-      // Section Heading: Silver
+        // Left vertical accent bar
+        drawRoundedRect(ctx, 108, y + 26, 8, 100, 4);
+        ctx.fillStyle = isFeatured ? "#ffe07d" : "#d4af37";
+        ctx.fill();
+
+        if (badge) {
+          drawRoundedRect(ctx, 134, y - 16, 210, 32, 16);
+          ctx.fillStyle = goldGrad;
+          ctx.fill();
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#1a0b05";
+          ctx.font = "bold 18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+          ctx.fillText(badge, 239, y + 6);
+        }
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = isFeatured ? "#fff3b0" : "#fcd34d";
+        ctx.font = "bold 39px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(title, 136, y + 68);
+
+        ctx.fillStyle = "rgba(254, 243, 199, 0.8)";
+        ctx.font = "500 28px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(subtitle, 136, y + 114);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = isFeatured ? "#fff8d6" : "#ffffff";
+        ctx.font = "bold 58px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(price, W - 122, y + 96);
+      }
+
+      // Section Header: Gold
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 31px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("TODAY'S LIVE GOLD RATES (10g)", W / 2, 624);
+
+      drawGoldCard(652, "", "24K Gold (999)", "1 ग्राम रेट: " + g24_1g, g24_10g, false);
+      drawGoldCard(832, "★ HALLMARK 916 ★", "22K Gold (916)", "1 ग्राम रेट: " + g22_1g, g22_10g, true);
+      drawGoldCard(1010, "", "18K Gold (750)", "1 ग्राम रेट: " + g18_1g, g18_10g, false);
+
+      // Section Header: Silver
+      drawOrnamentalDivider(ctx, W / 2, 1205, 320, "rgba(226, 232, 240, 0.7)");
       ctx.textAlign = "center";
       ctx.fillStyle = "#e2e8f0";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText("⚪  SILVER RATES (चांदी)  ⚪", W / 2, 1210);
+      ctx.font = "bold 31px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("LIVE SILVER RATES (चांदी)", W / 2, 1255);
 
-      // Two Side-by-Side Silver Cards
-      var boxW = (W - 210) / 2;
-      drawRoundedRect(ctx, 90, 1240, boxW, 185, 24);
-      ctx.fillStyle = "rgba(226, 232, 240, 0.08)";
+      // Two Premium Platinum-Silver Cards
+      var boxW = (W - 208) / 2;
+      function drawSilverCard(x, y, label, sub, price) {
+        drawRoundedRect(ctx, x, y, boxW, 174, 24);
+        var sGrad = ctx.createLinearGradient(x, y, x + boxW, y + 174);
+        sGrad.addColorStop(0, "rgba(226, 232, 240, 0.14)");
+        sGrad.addColorStop(1, "rgba(148, 163, 184, 0.05)");
+        ctx.fillStyle = sGrad;
+        ctx.fill();
+        ctx.strokeStyle = "rgba(226, 232, 240, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "bold 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(label, x + boxW / 2, y + 54);
+
+        ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+        ctx.font = "500 22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(sub, x + boxW / 2, y + 88);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 50px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillText(price, x + boxW / 2, y + 144);
+      }
+
+      drawSilverCard(88, 1284, "Silver 999", "शुद्ध चांदी (1 Kg)", s999_kg);
+      drawSilverCard(88 + boxW + 32, 1284, "Silver 925", "स्टर्लिंग (10 Gram)", s925_10g);
+
+      // 8. Luxury Footer Panel (Address + Phone + Trust Line)
+      drawRoundedRect(ctx, 88, 1502, W - 176, 270, 28);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.42)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(203, 213, 225, 0.38)";
+      ctx.strokeStyle = "rgba(212, 175, 55, 0.42)";
       ctx.lineWidth = 2;
       ctx.stroke();
 
       ctx.textAlign = "center";
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "bold 32px sans-serif";
-      ctx.fillText("Silver 999 (1 Kg)", 90 + boxW / 2, 1308);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 50px sans-serif";
-      ctx.fillText(s999_kg, 90 + boxW / 2, 1380);
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("✨ शुद्धता और विश्वास का प्रतीक ✨", W / 2, 1554);
 
-      var box2X = 90 + boxW + 30;
-      drawRoundedRect(ctx, box2X, 1240, boxW, 185, 24);
-      ctx.fillStyle = "rgba(226, 232, 240, 0.08)";
+      ctx.fillStyle = "#fff8e7";
+      ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("📍 वाणी विहार, अधोईवाला, रायपुर रोड, देहरादून", W / 2, 1612);
+
+      // Phone Pill Button
+      drawRoundedRect(ctx, 165, 1648, W - 330, 82, 41);
+      var phGrad = ctx.createLinearGradient(165, 1648, W - 165, 1730);
+      phGrad.addColorStop(0, "rgba(16, 185, 129, 0.3)");
+      phGrad.addColorStop(1, "rgba(5, 150, 105, 0.22)");
+      ctx.fillStyle = phGrad;
       ctx.fill();
-      ctx.strokeStyle = "rgba(203, 213, 225, 0.38)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "bold 32px sans-serif";
-      ctx.fillText("Silver 925 (10g)", box2X + boxW / 2, 1308);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 50px sans-serif";
-      ctx.fillText(s925_10g, box2X + boxW / 2, 1380);
-
-      // Footer Divider
-      ctx.strokeStyle = "rgba(249, 226, 156, 0.35)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(140, 1505);
-      ctx.lineTo(W - 140, 1505);
-      ctx.stroke();
-
-      // Shop Address & Phone Numbers
-      ctx.fillStyle = "#fcd34d";
-      ctx.font = "bold 34px sans-serif";
-      ctx.fillText("📍 वाणी विहार, अधोईवाला, रायपुर रोड, देहरादून", W / 2, 1575);
-
-      drawRoundedRect(ctx, 130, 1615, W - 260, 86, 43);
-      ctx.fillStyle = "rgba(5, 150, 105, 0.25)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.72)";
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
       ctx.fillStyle = "#a7f3d0";
-      ctx.font = "bold 36px sans-serif";
-      ctx.fillText("📞 9639200583  |  8630446400", W / 2, 1671);
+      ctx.font = "bold 36px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("📞  9639200583  |  8630446400", W / 2, 1702);
 
-      // Disclaimer & Sign-off
-      ctx.fillStyle = "rgba(254, 243, 199, 0.62)";
-      ctx.font = "24px sans-serif";
-      ctx.fillText("मेकिंग चार्ज व बाज़ार उतार-चढ़ाव के अनुसार रेट बदल सकते हैं", W / 2, 1765);
+      ctx.fillStyle = "rgba(254, 243, 199, 0.65)";
+      ctx.font = "22px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("मेकिंग चार्ज व बाज़ार उतार-चढ़ाव के अनुसार रेट बदल सकते हैं", W / 2, 1756);
 
-      ctx.fillStyle = "#f9e29c";
-      ctx.font = "bold 30px sans-serif";
-      ctx.fillText("🙏 Hari ॐ जी 🙏", W / 2, 1825);
+      ctx.fillStyle = goldGrad;
+      ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      ctx.fillText("🙏  Hari ॐ जी  🙏", W / 2, 1836);
 
       // Trigger PNG Download
       var link = document.createElement("a");
