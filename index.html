@@ -1,4 +1,4 @@
-<!-- deploy v34 -->
+<!-- deploy v35 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1675,7 +1675,7 @@
       }
     }
 
-    function drawStoryContent(ctx, canvas) {
+    function drawStoryContent(ctx, canvas, logoImg) {
       ctx.fillStyle = "#1a0b05";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1683,20 +1683,24 @@
       ctx.lineWidth = 8;
       ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
 
+      if (logoImg) {
+        ctx.drawImage(logoImg, 465, 110, 150, 150);
+      }
+
       ctx.fillStyle = "#f9e29c";
       ctx.font = "bold 64px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Hari ॐ Jewellers", 540, 220);
+      ctx.fillText("Hari ॐ Jewellers", 540, 340);
 
       ctx.fillStyle = "#fde68a";
       ctx.font = "34px sans-serif";
-      ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 285);
+      ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 405);
 
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 44px sans-serif";
-      ctx.fillText("24K Gold (10g): " + document.getElementById("g995_10g").textContent, 540, 600);
-      ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 720);
-      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 840);
+      ctx.fillText("24K Gold (10g): " + document.getElementById("g995_10g").textContent, 540, 680);
+      ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 800);
+      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 920);
 
       var link = document.createElement("a");
       link.download = "hari-om-rates-story.png";
@@ -1710,11 +1714,10 @@
       var img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = function () {
-        drawStoryContent(ctx, canvas);
-        ctx.drawImage(img, 465, 325, 150, 150);
+        drawStoryContent(ctx, canvas, img);
       };
       img.onerror = function () {
-        drawStoryContent(ctx, canvas);
+        drawStoryContent(ctx, canvas, null);
       };
       img.src = LOGO_URL;
     }
