@@ -1,4 +1,4 @@
-<!-- deploy v37 -->
+<!-- deploy v38 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -887,6 +887,10 @@
       return "$" + Math.round(num || 0).toLocaleString("en-US");
     }
 
+    function roundTo100(val) {
+      return Math.round((val || 0) / 100) * 100;
+    }
+
     function escapeHtml(value) {
       return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
         return {
@@ -943,12 +947,12 @@
     function computeGoldSilver(s) {
       var gstMult = s.gst ? 1.03 : 1;
       var gBase10g = ((s.gold * s.inr) / TROY_OZ) * 10 * (1 + s.gduty / 100) + s.gprem;
-      var g24_10g = gBase10g * gstMult;
+      var g24_10g = roundTo100(gBase10g * gstMult);
       var gGstAmt10g = g24_10g - gBase10g;
-      var g995_10g = gBase10g * (995 / 999) * gstMult;
-      var g22_10g = gBase10g * (916 / 999) * gstMult;
-      var g18_10g = gBase10g * (750 / 999) * gstMult;
-      var g14_10g = gBase10g * (585 / 999) * gstMult;
+      var g995_10g = roundTo100(gBase10g * (995 / 999) * gstMult);
+      var g22_10g = roundTo100(gBase10g * (916 / 999) * gstMult);
+      var g18_10g = roundTo100(gBase10g * (750 / 999) * gstMult);
+      var g14_10g = roundTo100(gBase10g * (585 / 999) * gstMult);
 
       var sBaseKg = ((s.silver * s.inr) / TROY_OZ) * 1000 * (1 + s.sduty / 100) + s.sprem;
       var s999_kg = sBaseKg * gstMult;
@@ -969,7 +973,7 @@
 
     function hariomCalcJewellery() {
       var s = getCurrentSettingsObject();
-      var gBase10g = ((s.gold * s.inr) / TROY_OZ) * 10 * (1 + s.gduty / 100) + s.gprem;
+      var r = computeGoldSilver(s);
 
       var karatEl = document.getElementById("jcKarat");
       var weightEl = document.getElementById("jcWeight");
@@ -977,16 +981,15 @@
       if (!karatEl || !weightEl || !makingEl) return;
 
       var karat = String(karatEl.value || "22");
-      var purityFactor = karat === "18" ? (750 / 999) : (karat === "14" ? (585 / 999) : (916 / 999));
+      var rate10g = karat === "18" ? r.g18_10g : (karat === "14" ? r.g14_10g : r.g22_10g);
       var weight = Math.max(0, parseFloat(weightEl.value) || 0);
       var makingPct = Math.max(0, parseFloat(makingEl.value) || 0);
 
-      var baseRatePerG = (gBase10g * purityFactor) / 10;
+      var baseRatePerG = rate10g / 10;
       var goldVal = baseRatePerG * weight;
       var makingAmt = goldVal * (makingPct / 100);
-      var subTotal = goldVal + makingAmt;
-      var gstAmt = subTotal * 0.03;
-      var finalTotal = subTotal + gstAmt;
+      var gstAmt = s.gst ? (makingAmt * 0.03) : ((goldVal + makingAmt) * 0.03);
+      var finalTotal = goldVal + makingAmt + gstAmt;
 
       setText("jcRatePerG", formatINR(baseRatePerG) + "/g");
       setText("jcWtLabel", weight.toFixed(2));
