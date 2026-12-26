@@ -1,4 +1,4 @@
-<!-- deploy v38 -->
+<!-- deploy v39 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -240,7 +240,8 @@
     .ticker-col { flex: 1; }
     .divider-v { width: 1px; height: 24px; background: rgba(245, 158, 11, 0.25); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1.25fr 0.875fr 0.875fr; gap: 8px; }
+    .grid-3 select { padding: 11px 6px; font-size: 14px; }
     .rate-row {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 12px;
@@ -307,14 +308,28 @@
       color: #fef3c7;
       padding: 4px 0;
     }
+    .calc-formula {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px dashed rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.45;
+    }
     .calc-final {
       border-top: 1px dashed rgba(245, 158, 11, 0.45);
-      margin-top: 6px;
+      margin-top: 8px;
       padding-top: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
+    #jcFinalTotal { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -757,9 +772,9 @@
         <div class="field-group" style="margin-bottom: 10px;">
           <label class="field-label" for="jcKarat">कैरेट (Purity)</label>
           <select id="jcKarat" onchange="hariomCalcJewellery()">
-            <option value="22" selected>22K (916)</option>
-            <option value="18">18K (750)</option>
-            <option value="14">14K (585)</option>
+            <option value="22" selected>22K • 916</option>
+            <option value="18">18K • 750</option>
+            <option value="14">14K • 585</option>
           </select>
         </div>
         <div class="field-group" style="margin-bottom: 10px;">
@@ -786,12 +801,13 @@
           <strong id="jcMakingAmt">₹0</strong>
         </div>
         <div class="calc-row">
-          <span>3% GST राशि:</span>
+          <span>3% GST (कुल पर):</span>
           <strong id="jcGstAmt">₹0</strong>
         </div>
+        <div id="jcFormulaText" class="calc-formula">₹0 + Making + 3% GST = ₹0 Approx</div>
         <div class="calc-final">
           <div>
-            <p style="font-size: 12px; color: #fcd34d; font-weight: 700;">अनुमानित कुल कीमत</p>
+            <p style="font-size: 12px; color: #fcd34d; font-weight: 700;">अनुमानित कुल कीमत (Approx)</p>
             <p style="font-size: 10px; color: rgba(254,243,199,0.68); margin-top: 2px;">*स्टोन/डिज़ाइन के अनुसार बदल सकता है</p>
           </div>
           <p id="jcFinalTotal" style="font-size: 21px; font-weight: 800; color: #fff;">₹0</p>
@@ -988,8 +1004,9 @@
       var baseRatePerG = rate10g / 10;
       var goldVal = baseRatePerG * weight;
       var makingAmt = goldVal * (makingPct / 100);
-      var gstAmt = s.gst ? (makingAmt * 0.03) : ((goldVal + makingAmt) * 0.03);
-      var finalTotal = goldVal + makingAmt + gstAmt;
+      var subTotal = goldVal + makingAmt;
+      var gstAmt = subTotal * 0.03;
+      var finalTotal = subTotal + gstAmt;
 
       setText("jcRatePerG", formatINR(baseRatePerG) + "/g");
       setText("jcWtLabel", weight.toFixed(2));
@@ -998,6 +1015,10 @@
       setText("jcMakingAmt", formatINR(makingAmt));
       setText("jcGstAmt", formatINR(gstAmt));
       setText("jcFinalTotal", formatINR(finalTotal));
+      setText(
+        "jcFormulaText",
+        formatINR(goldVal) + " + " + formatINR(makingAmt) + " (Making) + " + formatINR(gstAmt) + " (3% GST) = " + formatINR(finalTotal) + " Approx"
+      );
     }
 
     function hariomInquireJewelleryWhatsApp() {
@@ -1005,7 +1026,7 @@
       var weight = (parseFloat(document.getElementById("jcWeight").value) || 0).toFixed(2);
       var making = parseFloat(document.getElementById("jcMaking").value) || 0;
       var rate = document.getElementById("jcRatePerG").textContent;
-      var total = document.getElementById("jcFinalTotal").textContent;
+      var formula = document.getElementById("jcFormulaText").textContent;
       var purityText = karat === "18" ? "18K (750)" : (karat === "14" ? "14K (585)" : "22K (916)");
 
       var msg = "नमस्ते Hari ॐ Jewellers, मुझे इस ज्वेलरी अनुमान (Estimate) की पुष्टि करनी है:\n" +
@@ -1013,7 +1034,7 @@
         "Weight: *" + weight + " ग्राम*\n" +
         "Base Rate: " + rate + "\n" +
         "Making Charge: " + making + "%\n" +
-        "*Approx Total (3% GST सहित): " + total + "*";
+        "Calculation: *" + formula + "*";
       window.open("https://wa.me/" + SHOP_WHATSAPP_NO + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
     }
 
