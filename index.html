@@ -1,4 +1,4 @@
-<!-- deploy v35 -->
+<!-- deploy v37 -->
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -240,6 +240,7 @@
     .ticker-col { flex: 1; }
     .divider-v { width: 1px; height: 24px; background: rgba(245, 158, 11, 0.25); }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .rate-row {
       display: flex; align-items: center; justify-content: space-between;
       background: rgba(0, 0, 0, 0.35); padding: 12px; border-radius: 12px;
@@ -291,6 +292,29 @@
     .schedule-open { background:#059669; color:#fff; }
     .schedule-delete { background:rgba(239,68,68,.2); color:#fecaca; }
     .schedule-small { color:rgba(253,230,138,.72); font-size:11px; margin-top:4px; }
+    .calc-result-box {
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 6px;
+    }
+    .calc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #fef3c7;
+      padding: 4px 0;
+    }
+    .calc-final {
+      border-top: 1px dashed rgba(245, 158, 11, 0.45);
+      margin-top: 6px;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
   </style>
 </head>
 <body>
@@ -722,6 +746,63 @@
       </div>
     </section>
 
+    <!-- Customer Jewellery Price Calculator -->
+    <section id="jewelleryCalcSection" class="gold-card">
+      <div class="banner-row" style="border-bottom: 1px solid rgba(245, 158, 11, 0.2); padding-bottom: 8px; margin-bottom: 12px;">
+        <h2 class="gold-text" style="font-size: 16px; font-weight: 700;">🧮 ज्वेलरी कीमत कैलकुलेटर</h2>
+        <span class="sub-text">अनुमानित बिल (GST सहित)</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="jcKarat">कैरेट (Purity)</label>
+          <select id="jcKarat" onchange="hariomCalcJewellery()">
+            <option value="22" selected>22K (916)</option>
+            <option value="18">18K (750)</option>
+            <option value="14">14K (585)</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="jcWeight">वज़न (ग्राम)</label>
+          <input id="jcWeight" type="number" step="0.01" min="0" value="10" oninput="hariomCalcJewellery()" />
+        </div>
+        <div class="field-group" style="margin-bottom: 10px;">
+          <label class="field-label" for="jcMaking">मेकिंग (%)</label>
+          <input id="jcMaking" type="number" step="0.5" min="0" value="12" oninput="hariomCalcJewellery()" />
+        </div>
+      </div>
+
+      <div class="calc-result-box">
+        <div class="calc-row">
+          <span>सोने का बेस रेट (प्रति ग्राम):</span>
+          <strong id="jcRatePerG">₹0</strong>
+        </div>
+        <div class="calc-row">
+          <span>सोने की कीमत (<span id="jcWtLabel">10.00</span>g):</span>
+          <strong id="jcGoldVal">₹0</strong>
+        </div>
+        <div class="calc-row">
+          <span>मेकिंग चार्ज (<span id="jcMakingLabel">12</span>%):</span>
+          <strong id="jcMakingAmt">₹0</strong>
+        </div>
+        <div class="calc-row">
+          <span>3% GST राशि:</span>
+          <strong id="jcGstAmt">₹0</strong>
+        </div>
+        <div class="calc-final">
+          <div>
+            <p style="font-size: 12px; color: #fcd34d; font-weight: 700;">अनुमानित कुल कीमत</p>
+            <p style="font-size: 10px; color: rgba(254,243,199,0.68); margin-top: 2px;">*स्टोन/डिज़ाइन के अनुसार बदल सकता है</p>
+          </div>
+          <p id="jcFinalTotal" style="font-size: 21px; font-weight: 800; color: #fff;">₹0</p>
+        </div>
+      </div>
+
+      <button type="button" class="action-btn wa-btn" style="padding: 11px; font-size: 13px;" onclick="hariomInquireJewelleryWhatsApp()">
+        💬 इस Estimate की दुकान से पुष्टि करें
+      </button>
+    </section>
+
     <div id="actionButtons">
       <button type="button" id="storyBtn" class="gold-btn action-btn" onclick="hariomGenerateStory()">
         📸 Instagram / WhatsApp Story फोटो बनाएं
@@ -736,6 +817,7 @@
 
   <script>
     var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzuo_UHPO0EnszioPVXRXdxGTj08afhXUR5hqcImOljubxuHzyvomjUOGwsKTRHa-xU/exec";
+    var SHOP_WHATSAPP_NO = "919639200583";
     var LOGO_URL = "https://res.cloudinary.com/lv7dccxr/image/upload/f_auto,q_auto/Hari_om_jewellers";
     var TROY_OZ = 31.1035;
     var CUSTOMER_CACHE_KEY = "hoj_cached_customers_v1";
@@ -883,6 +965,53 @@
         s999_kg: s999_kg,
         s925_10g: s925_10g
       };
+    }
+
+    function hariomCalcJewellery() {
+      var s = getCurrentSettingsObject();
+      var gBase10g = ((s.gold * s.inr) / TROY_OZ) * 10 * (1 + s.gduty / 100) + s.gprem;
+
+      var karatEl = document.getElementById("jcKarat");
+      var weightEl = document.getElementById("jcWeight");
+      var makingEl = document.getElementById("jcMaking");
+      if (!karatEl || !weightEl || !makingEl) return;
+
+      var karat = String(karatEl.value || "22");
+      var purityFactor = karat === "18" ? (750 / 999) : (karat === "14" ? (585 / 999) : (916 / 999));
+      var weight = Math.max(0, parseFloat(weightEl.value) || 0);
+      var makingPct = Math.max(0, parseFloat(makingEl.value) || 0);
+
+      var baseRatePerG = (gBase10g * purityFactor) / 10;
+      var goldVal = baseRatePerG * weight;
+      var makingAmt = goldVal * (makingPct / 100);
+      var subTotal = goldVal + makingAmt;
+      var gstAmt = subTotal * 0.03;
+      var finalTotal = subTotal + gstAmt;
+
+      setText("jcRatePerG", formatINR(baseRatePerG) + "/g");
+      setText("jcWtLabel", weight.toFixed(2));
+      setText("jcGoldVal", formatINR(goldVal));
+      setText("jcMakingLabel", String(makingPct));
+      setText("jcMakingAmt", formatINR(makingAmt));
+      setText("jcGstAmt", formatINR(gstAmt));
+      setText("jcFinalTotal", formatINR(finalTotal));
+    }
+
+    function hariomInquireJewelleryWhatsApp() {
+      var karat = document.getElementById("jcKarat").value || "22";
+      var weight = (parseFloat(document.getElementById("jcWeight").value) || 0).toFixed(2);
+      var making = parseFloat(document.getElementById("jcMaking").value) || 0;
+      var rate = document.getElementById("jcRatePerG").textContent;
+      var total = document.getElementById("jcFinalTotal").textContent;
+      var purityText = karat === "18" ? "18K (750)" : (karat === "14" ? "14K (585)" : "22K (916)");
+
+      var msg = "नमस्ते Hari ॐ Jewellers, मुझे इस ज्वेलरी अनुमान (Estimate) की पुष्टि करनी है:\n" +
+        "Purity: *" + purityText + "*\n" +
+        "Weight: *" + weight + " ग्राम*\n" +
+        "Base Rate: " + rate + "\n" +
+        "Making Charge: " + making + "%\n" +
+        "*Approx Total (3% GST सहित): " + total + "*";
+      window.open("https://wa.me/" + SHOP_WHATSAPP_NO + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
     }
 
     function hariomToggle4CsGuide() {
@@ -1178,6 +1307,7 @@
         setText("s999_kg", formatINR(r.s999_kg));
         setText("s925_10g", formatINR(r.s925_10g));
 
+        hariomCalcJewellery();
         hariomCalcRapo();
 
         if (syncToCloud && document.body.className.indexOf("admin-unlocked") !== -1) {
@@ -1675,33 +1805,207 @@
       }
     }
 
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
     function drawStoryContent(ctx, canvas, logoImg) {
-      ctx.fillStyle = "#1a0b05";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var W = canvas.width;
+      var H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
 
-      ctx.strokeStyle = "#d4af37";
+      // 1. Royal Dark Background Gradient
+      var bg = ctx.createRadialGradient(W / 2, 320, 80, W / 2, H / 2, 1300);
+      bg.addColorStop(0, "#3b1b0c");
+      bg.addColorStop(0.45, "#1f0d06");
+      bg.addColorStop(1, "#0e0502");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Outer & Inner Gold Borders
+      var goldGrad = ctx.createLinearGradient(0, 0, W, H);
+      goldGrad.addColorStop(0, "#f9e29c");
+      goldGrad.addColorStop(0.5, "#d4af37");
+      goldGrad.addColorStop(1, "#aa7c11");
+
+      ctx.strokeStyle = goldGrad;
       ctx.lineWidth = 8;
-      ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+      drawRoundedRect(ctx, 36, 36, W - 72, H - 72, 36);
+      ctx.stroke();
 
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.35)";
+      ctx.lineWidth = 2;
+      drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 26);
+      ctx.stroke();
+
+      // 3. Logo with soft gold halo
       if (logoImg) {
-        ctx.drawImage(logoImg, 465, 110, 150, 150);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(W / 2, 195, 108, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(212, 175, 55, 0.14)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(249, 226, 156, 0.55)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.closePath();
+
+        ctx.drawImage(logoImg, W / 2 - 86, 109, 172, 172);
+        ctx.restore();
       }
 
-      ctx.fillStyle = "#f9e29c";
-      ctx.font = "bold 64px sans-serif";
+      // 4. Brand Header
       ctx.textAlign = "center";
-      ctx.fillText("Hari ॐ Jewellers", 540, 340);
+      ctx.fillStyle = goldGrad;
+      ctx.font = "bold 70px sans-serif";
+      ctx.fillText("Hari ॐ Jewellers", W / 2, 365);
 
       ctx.fillStyle = "#fde68a";
-      ctx.font = "34px sans-serif";
-      ctx.fillText("Vani Vihar, Adhoiwala, Dehradun", 540, 405);
+      ctx.font = "500 30px sans-serif";
+      ctx.fillText("PURE GOLD • SILVER • DIAMOND", W / 2, 418);
 
+      // 5. Date & GST Pill Badge
+      var dateEl = document.getElementById("todayDate");
+      var dateText = (dateEl && dateEl.textContent) ? dateEl.textContent : new Date().toLocaleDateString("hi-IN");
+      var gstEl = document.getElementById("gstToggle");
+      var gstText = (gstEl && gstEl.checked) ? "3% GST सहित" : "बिना GST";
+
+      drawRoundedRect(ctx, 130, 458, W - 260, 68, 34);
+      ctx.fillStyle = "rgba(212, 175, 55, 0.16)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#fff8e7";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("📅 " + dateText + "  •  " + gstText, W / 2, 502);
+
+      // Helper for Gold Rate Cards
+      function drawRateCard(y, title, subtitle, price, isHighlight) {
+        drawRoundedRect(ctx, 90, y, W - 180, 155, 24);
+        ctx.fillStyle = isHighlight ? "rgba(212, 175, 55, 0.18)" : "rgba(255, 248, 231, 0.06)";
+        ctx.fill();
+        ctx.strokeStyle = isHighlight ? "#f5c542" : "rgba(212, 175, 55, 0.35)";
+        ctx.lineWidth = isHighlight ? 3 : 2;
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fcd34d";
+        ctx.font = "bold 38px sans-serif";
+        ctx.fillText(title, 135, y + 66);
+
+        ctx.fillStyle = "rgba(254, 243, 199, 0.78)";
+        ctx.font = "28px sans-serif";
+        ctx.fillText(subtitle, 135, y + 114);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = isHighlight ? "#fff3b0" : "#ffffff";
+        ctx.font = "bold 56px sans-serif";
+        ctx.fillText(price, W - 135, y + 96);
+      }
+
+      // Section Heading: Gold
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("✨  GOLD RATES (प्रति 10 ग्राम)  ✨", W / 2, 595);
+
+      var g24_10g = document.getElementById("g995_10g").textContent;
+      var g24_1g = document.getElementById("g995_1g").textContent;
+      var g22_10g = document.getElementById("g22_10g").textContent;
+      var g22_1g = document.getElementById("g22_1g_sub").textContent;
+      var g18_10g = document.getElementById("g18_10g").textContent;
+      var g18_1g = document.getElementById("g18_1g_sub").textContent;
+      var s999_kg = document.getElementById("s999_kg").textContent;
+      var s925_10g = document.getElementById("s925_10g").textContent;
+
+      drawRateCard(625, "24K Gold (999)", "1 ग्राम: " + g24_1g, g24_10g, false);
+      drawRateCard(800, "22K Gold (916 हॉलमार्क)", "1 ग्राम: " + g22_1g, g22_10g, true);
+      drawRateCard(975, "18K Gold (750)", "1 ग्राम: " + g18_1g, g18_10g, false);
+
+      // Section Heading: Silver
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("⚪  SILVER RATES (चांदी)  ⚪", W / 2, 1210);
+
+      // Two Side-by-Side Silver Cards
+      var boxW = (W - 210) / 2;
+      drawRoundedRect(ctx, 90, 1240, boxW, 185, 24);
+      ctx.fillStyle = "rgba(226, 232, 240, 0.08)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.38)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("Silver 999 (1 Kg)", 90 + boxW / 2, 1308);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 44px sans-serif";
-      ctx.fillText("24K Gold (10g): " + document.getElementById("g995_10g").textContent, 540, 680);
-      ctx.fillText("22K Gold 916 (10g): " + document.getElementById("g22_10g").textContent, 540, 800);
-      ctx.fillText("Silver 999 (1Kg): " + document.getElementById("s999_kg").textContent, 540, 920);
+      ctx.font = "bold 50px sans-serif";
+      ctx.fillText(s999_kg, 90 + boxW / 2, 1380);
 
+      var box2X = 90 + boxW + 30;
+      drawRoundedRect(ctx, box2X, 1240, boxW, 185, 24);
+      ctx.fillStyle = "rgba(226, 232, 240, 0.08)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(203, 213, 225, 0.38)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText("Silver 925 (10g)", box2X + boxW / 2, 1308);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 50px sans-serif";
+      ctx.fillText(s925_10g, box2X + boxW / 2, 1380);
+
+      // Footer Divider
+      ctx.strokeStyle = "rgba(249, 226, 156, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(140, 1505);
+      ctx.lineTo(W - 140, 1505);
+      ctx.stroke();
+
+      // Shop Address & Phone Numbers
+      ctx.fillStyle = "#fcd34d";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText("📍 वाणी विहार, अधोईवाला, रायपुर रोड, देहरादून", W / 2, 1575);
+
+      drawRoundedRect(ctx, 130, 1615, W - 260, 86, 43);
+      ctx.fillStyle = "rgba(5, 150, 105, 0.25)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.65)";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText("📞 9639200583  |  8630446400", W / 2, 1671);
+
+      // Disclaimer & Sign-off
+      ctx.fillStyle = "rgba(254, 243, 199, 0.62)";
+      ctx.font = "24px sans-serif";
+      ctx.fillText("मेकिंग चार्ज व बाज़ार उतार-चढ़ाव के अनुसार रेट बदल सकते हैं", W / 2, 1765);
+
+      ctx.fillStyle = "#f9e29c";
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText("🙏 Hari ॐ जी 🙏", W / 2, 1825);
+
+      // Trigger PNG Download
       var link = document.createElement("a");
       link.download = "hari-om-rates-story.png";
       link.href = canvas.toDataURL("image/png");
@@ -1710,6 +2014,7 @@
 
     function hariomGenerateStory() {
       var canvas = document.getElementById("storyCanvas");
+      if (!canvas) return;
       var ctx = canvas.getContext("2d");
       var img = new Image();
       img.crossOrigin = "anonymous";
@@ -1719,7 +2024,7 @@
       img.onerror = function () {
         drawStoryContent(ctx, canvas, null);
       };
-      img.src = LOGO_URL;
+      img.src = LOGO_URL + (LOGO_URL.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
     }
 
     if ("serviceWorker" in navigator) {
